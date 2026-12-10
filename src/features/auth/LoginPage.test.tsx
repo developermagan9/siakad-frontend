@@ -64,7 +64,7 @@ describe('LoginPage', () => {
   it('submits credentials and redirects home on success', async () => {
     const loginMock = vi.fn().mockResolvedValue({
       id: 'u-1',
-      username: '235314122',
+      username: '2024000001',
       fullName: 'Super Admin',
       email: null,
       roles: [{ id: 'r-1', code: 'SUPER_ADMIN', name: 'Super Admin' }],
@@ -74,16 +74,16 @@ describe('LoginPage', () => {
     renderLoginPage({ login: loginMock })
 
     fireEvent.change(screen.getByLabelText('Username'), {
-      target: { value: '235314122' },
+      target: { value: '2024000001' },
     })
     fireEvent.change(screen.getByLabelText('Kata sandi'), {
-      target: { value: 'Sup3rAdm1n' },
+      target: { value: 'contoh-sandi-uji1' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Masuk' }))
 
     await waitFor(() => {
       expect(loginMock).toHaveBeenCalledWith(
-        { username: '235314122', password: 'Sup3rAdm1n' },
+        { username: '2024000001', password: 'contoh-sandi-uji1' },
         expect.anything(),
       )
     })
@@ -100,7 +100,7 @@ describe('LoginPage', () => {
     renderLoginPage({ login: loginMock })
 
     fireEvent.change(screen.getByLabelText('Username'), {
-      target: { value: '235314122' },
+      target: { value: '2024000001' },
     })
     fireEvent.change(screen.getByLabelText('Kata sandi'), {
       target: { value: 'wrong' },
