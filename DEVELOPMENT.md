@@ -19,17 +19,30 @@ wajib ganti kata sandi saat login pertama.
 
 ## Cakupan saat ini
 
-Hanya **autentikasi** dan **manajemen akses**; fitur lain (branding dinamis, menu dari database,
-dashboard, master data) sudah dihapus dulu.
+**Autentikasi**, **manajemen akses**, dan **fondasi data akademik** (fakultas/prodi, dosen,
+mahasiswa beserta akun loginnya, serta halaman swalayan mahasiswa). Modul akademik lain belum ada.
 
-| Halaman                                                                                    | Path                                        | Akses                            |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------- | -------------------------------- |
-| Masuk                                                                                      | `/login`                                    | tamu                             |
-| Lupa kata sandi / reset dari email                                                         | `/lupa-password`, `/reset-password?token=…` | publik                           |
-| Ganti kata sandi sementara                                                                 | `/ganti-password`                           | login, saat `mustChangePassword` |
-| Pengguna (daftar, tambah, detail: data, peran, status, buka kunci, reset kata sandi, sesi) | `/pengguna`, `/pengguna/:id`                | `user:read` (ubah: `user:write`) |
-| Peran & Izin                                                                               | `/peran`                                    | `role:read` (ubah: `role:write`) |
-| Akun & Keamanan (profil, ganti kata sandi, sesi aktif)                                     | `/akun`                                     | semua yang login                 |
+| Halaman                                                                                    | Path                                        | Akses                                         |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------- | --------------------------------------------- |
+| Masuk                                                                                      | `/login`                                    | tamu                                          |
+| Lupa kata sandi / reset & aktivasi akun dari email                                         | `/lupa-password`, `/reset-password?token=…` | publik                                        |
+| Ganti kata sandi sementara                                                                 | `/ganti-password`                           | login, saat `mustChangePassword`              |
+| Beranda mahasiswa (identitas akademik, dosen wali, pintasan)                               | `/beranda`                                  | `student:read_own` + akun terhubung mahasiswa |
+| Biodata mahasiswa (hanya baca)                                                             | `/biodata`                                  | `student:read_own` + akun terhubung mahasiswa |
+| Mahasiswa (daftar + filter, tambah + akun otomatis, detail: ubah data, aktivasi ulang)     | `/mahasiswa`, `/mahasiswa/:id`              | `student:read` (ubah: `student:write`)        |
+| Dosen (daftar + filter, tambah/ubah)                                                       | `/dosen`                                    | `lecturer:read` (ubah: `lecturer:write`)      |
+| Fakultas & Program Studi                                                                   | `/fakultas`                                 | `faculty:read` (ubah: `faculty:write`)        |
+| Pengguna (daftar, tambah, detail: data, peran, status, buka kunci, reset kata sandi, sesi) | `/pengguna`, `/pengguna/:id`                | `user:read` (ubah: `user:write`)              |
+| Peran & Izin                                                                               | `/peran`                                    | `role:read` (ubah: `role:write`)              |
+| Akun & Keamanan (profil, ganti kata sandi, sesi aktif)                                     | `/akun`                                     | semua yang login                              |
+
+Tambah mahasiswa membuat akun login (username = NIM, peran Mahasiswa). Bila email diisi, backend
+mengirim tautan aktivasi; bila tidak, kata sandi sementara ditampilkan **sekali** di
+`TemporaryPasswordDialog` (tidak disimpan di mana pun di frontend).
+
+Peran bawaan selain Super Admin (mis. Mahasiswa) bisa diubah tetapi tidak bisa dihapus. Izin
+swalayan (`selfService`, label "· swalayan") boleh diberikan walau admin tidak memilikinya; aturan
+ini dicerminkan di `canAssignRole` / `selfServiceChecker` (`src/features/roles/api.ts`).
 
 ## Sesi & autentikasi (`src/app/auth/`)
 
@@ -53,8 +66,10 @@ dashboard, master data) sudah dihapus dulu.
 Identitas kampus statis di `src/app/config/brand.ts`; judul tab `SIA | Universitas Sanata Dharma`.
 
 Menu sidebar statis di `src/app/navigation/menu.ts`, disaring dengan izin pengguna
-(`visibleMenu`). Halaman baru: tambahkan item menu (dengan `permission`) dan rute dengan path yang
-sama di `src/app/router.tsx`, dibungkus `RequirePermission` bila perlu.
+(`visibleMenu`). Item `studentOnly` (menu swalayan mahasiswa) hanya tampil bila `user.studentId`
+terisi. Setelah login, `/` diarahkan ke menu pertama yang boleh diakses (mahasiswa: Beranda).
+Halaman baru: tambahkan item menu (dengan `permission`) dan rute dengan path yang sama di
+`src/app/router.tsx` memakai helper `guarded(izin, () => import(...))`.
 
 Mode gelap memakai `next-themes` (class `.dark`, disimpan di `localStorage` `siakad-theme`).
 
@@ -236,7 +251,8 @@ tetap netral.
 ```
 src/
 ├── app/        bootstrap, router, provider, profil & tema kampus
-├── features/   per fitur (auth, enrollment, grading, ...)
+├── features/   per fitur: auth, account, users, roles, academic (fakultas/prodi, dosen,
+│               mahasiswa), student (halaman swalayan mahasiswa), ...
 └── shared/
     ├── api/    klien + schema.d.ts hasil generate OpenAPI
     ├── ui/     komponen shadcn

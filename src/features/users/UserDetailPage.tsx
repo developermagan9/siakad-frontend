@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router'
 import { z } from 'zod'
 import { useAuth } from '@/app/auth/useAuth'
 import { SessionList } from '@/features/account/SessionList'
-import { useRoles } from '@/features/roles/api'
+import { selfServiceChecker, usePermissions, useRoles } from '@/features/roles/api'
 import {
   useRevokeUserSessions,
   useSetUserRoles,
@@ -195,6 +195,7 @@ function ProfileCard({ user, editable }: { user: UserDetail; editable: boolean }
 function RolesCard({ user, editable }: { user: UserDetail; editable: boolean }) {
   const auth = useAuth()
   const roles = useRoles()
+  const permissions = usePermissions()
   const setRoles = useSetUserRoles()
   const initial = user.roles.map((r) => r.id)
   const [selected, setSelected] = useState<string[]>(initial)
@@ -217,6 +218,7 @@ function RolesCard({ user, editable }: { user: UserDetail; editable: boolean }) 
           options={roleOptions(roles.data, {
             isSuperAdmin: auth.hasRole('SUPER_ADMIN'),
             hasPermission: auth.hasPermission,
+            isSelfService: selfServiceChecker(permissions.data),
           })}
         />
       )}

@@ -7,6 +7,9 @@ export type Permission = components['schemas']['Permission']
 export type CreateRoleInput = components['schemas']['CreateRoleRequest']
 export type UpdateRoleInput = components['schemas']['UpdateRoleRequest']
 
+/** Peran yang tidak dapat diubah lewat UI maupun API. */
+export const SUPER_ADMIN = 'SUPER_ADMIN'
+
 export const roleKeys = {
   all: ['roles'] as const,
   permissions: ['permissions'] as const,
@@ -67,14 +70,24 @@ export function useDeleteRole() {
   })
 }
 
+export type RoleActor = {
+  isSuperAdmin: boolean
+  hasPermission: (p: string) => boolean
+  /** Izin swalayan (`_own`) tidak perlu dimiliki aktor untuk diberikan. */
+  isSelfService: (p: string) => boolean
+}
+
 /**
- * Apakah aktor boleh memberikan peran ini: semua izinnya harus dimiliki aktor, dan peran
+ * Apakah aktor boleh memberikan peran ini: semua izin non-swalayan harus dimiliki aktor, dan peran
  * SUPER_ADMIN hanya oleh Super Admin (aturan yang sama diperiksa backend).
  */
-export function canAssignRole(
-  role: Pick<Role, 'code' | 'permissions'>,
-  actor: { isSuperAdmin: boolean; hasPermission: (p: string) => boolean },
-) {
-  if (role.code === 'SUPER_ADMIN') return actor.isSuperAdmin
-  return role.permissions.every(actor.hasPermission)
+export function canAssignRole(role: Pick<Role, 'code' | 'permissions'>, actor: RoleActor) {
+  if (role.code === SUPER_ADMIN) return actor.isSuperAdmin
+  return role.permissions.every((p) => actor.isSelfService(p) || actor.hasPermission(p))
+}
+
+/** Kumpulan kode izin swalayan dari katalog izin. */
+export function selfServiceChecker(permissions: Permission[] | undefined) {
+  const set = new Set((permissions ?? []).filter((p) => p.selfService).map((p) => p.code))
+  return (code: string) => set.has(code)
 }

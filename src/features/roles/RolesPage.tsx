@@ -2,7 +2,13 @@ import { Pencil, Plus, ShieldCheck, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/app/auth/useAuth'
-import { useDeleteRole, usePermissions, useRoles, type Role } from '@/features/roles/api'
+import {
+  SUPER_ADMIN,
+  useDeleteRole,
+  usePermissions,
+  useRoles,
+  type Role,
+} from '@/features/roles/api'
 import { RoleFormDialog } from '@/features/roles/RoleFormDialog'
 import { EmptyState } from '@/shared/components/empty-state'
 import { ErrorState } from '@/shared/components/error-state'
@@ -66,7 +72,7 @@ export function RolesPage() {
                   {role.builtin && <Badge variant="secondary">Bawaan</Badge>}
                 </CardTitle>
                 <CardDescription className="font-mono text-xs">{role.code}</CardDescription>
-                {canWrite && !role.builtin && (
+                {canWrite && role.code !== SUPER_ADMIN && (
                   <CardAction>
                     <RowActions
                       label={role.name}
@@ -80,6 +86,8 @@ export function RolesPage() {
                           label: 'Hapus',
                           icon: Trash2,
                           destructive: true,
+                          // Peran bawaan dipakai sistem (mis. akun mahasiswa) → hanya bisa diubah izinnya.
+                          hidden: role.builtin,
                           disabled: role.userCount > 0,
                           confirm: {
                             title: `Hapus peran ${role.name}?`,
@@ -105,9 +113,9 @@ export function RolesPage() {
                 {role.description && <p className="text-muted-foreground">{role.description}</p>}
                 <div className="space-y-1.5">
                   <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Izin ({role.code === 'SUPER_ADMIN' ? 'semua' : role.permissions.length})
+                    Izin ({role.code === SUPER_ADMIN ? 'semua' : role.permissions.length})
                   </p>
-                  {role.code === 'SUPER_ADMIN' ? (
+                  {role.code === SUPER_ADMIN ? (
                     <p>Seluruh izin, termasuk izin modul yang ditambahkan nanti.</p>
                   ) : role.permissions.length === 0 ? (
                     <p className="text-muted-foreground">Belum ada izin.</p>

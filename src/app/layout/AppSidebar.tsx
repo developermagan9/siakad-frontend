@@ -61,10 +61,10 @@ const isActivePath = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`)
 
 function NavigationMenu() {
-  const { hasPermission } = useAuth()
+  const { hasPermission, user } = useAuth()
   const { pathname } = useLocation()
 
-  return visibleMenu(hasPermission).map((section) => (
+  return visibleMenu(hasPermission, !!user?.studentId).map((section) => (
     <SidebarGroup key={section.title} className="px-3 py-1 group-data-[collapsible=icon]:px-2">
       <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
       <SidebarGroupContent>
