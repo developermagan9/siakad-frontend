@@ -1,23 +1,29 @@
 # siakad-frontend
 
-Web SIAKAD Universitas Sanata Dharma: React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui,
-TanStack Query.
+Aplikasi web **SIAKAD (Sistem Informasi Akademik) Universitas Sanata Dharma**.
 
-## Menjalankan lokal
+Project ini terdiri dari tiga repositori: **siakad-backend** (API), **siakad-frontend** (aplikasi
+web), dan **siakad-migrations** (skema database).
 
-Backend harus sudah jalan (lihat siakad-backend).
+## Cakupan
 
-```bash
-pnpm install
-pnpm dev   # http://localhost:5173 (akun awal: superadmin / Siakad2026)
-```
+- **Masuk & keamanan akun**: login, lupa dan reset kata sandi, wajib ganti kata sandi sementara,
+  profil, serta daftar sesi aktif per perangkat.
+- **Manajemen pengguna**: pencarian dan filter, pengaturan peran, aktif/nonaktif, buka kunci akun,
+  reset kata sandi, dan paksa keluar dari semua perangkat.
+- **Peran & izin**: membuat dan mengatur peran beserta izinnya.
 
-## Perintah
+Menu dan halaman menyesuaikan izin pengguna. Modul akademik menyusul.
 
-```bash
-pnpm test && pnpm typecheck && pnpm lint && pnpm format:check
-pnpm build
-pnpm gen:api   # tipe API dari OpenAPI backend
-```
+## Teknologi
 
-Komponen bersama dan konvensi: [DEVELOPMENT.md](DEVELOPMENT.md); katalog hidup di `/_dev/komponen`.
+React 19 · TypeScript · Vite · Tailwind CSS 4 · shadcn/ui · TanStack Query · React Router · React
+Hook Form + Zod
+
+## Prinsip
+
+- Tipe API di-generate dari OpenAPI backend, sehingga perubahan kontrak langsung terdeteksi.
+- Access token hanya disimpan di memori; refresh token di cookie HttpOnly.
+- Komponen form, dialog, filter, dan tabel bersama agar tampilan dan perilaku konsisten.
+
+Panduan pengembangan: [DEVELOPMENT.md](DEVELOPMENT.md).
