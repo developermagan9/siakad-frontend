@@ -265,8 +265,9 @@ Environment variable di project Vercel (Settings → Environment Variables, untu
 | `ENABLE_EXPERIMENTAL_COREPACK` | `1` — agar Vercel memakai pnpm sesuai `packageManager` (pnpm 11)                     |
 | `SIAKAD_PROXY_SECRET`          | sama dengan secret di Caddy VPS (`/etc/caddy/siakad-vercel.caddy`); jangan di-commit |
 
-Node mengikuti `engines.node` (22.x). Deployment Preview juga memakai API produksi. Bila domain
-frontend sudah pasti, perbarui `FRONTEND_BASE_URL` di `/opt/siakad/.env` (tautan di email).
+Node mengikuti `engines.node` (22.x). Domain produksi: `https://siakad-frontend-seven.vercel.app`
+(sudah dipakai `FRONTEND_BASE_URL` backend untuk tautan di email). Deployment Preview juga memakai API
+produksi.
 
 ## Struktur
 
