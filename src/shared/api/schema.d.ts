@@ -610,6 +610,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar ruang kuliah (izin room:read) */
+        get: operations["listRooms"];
+        put?: never;
+        /** Tambah ruang kuliah (izin room:write) */
+        post: operations["createRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** Detail ruang kuliah (izin room:read) */
+        get: operations["getRoom"];
+        put?: never;
+        post?: never;
+        /** Hapus ruang kuliah (izin room:write) */
+        delete: operations["deleteRoom"];
+        options?: never;
+        head?: never;
+        /** Ubah ruang kuliah (izin room:write) */
+        patch: operations["updateRoom"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1035,6 +1074,90 @@ export interface components {
         CreateStudentResponse: {
             student: components["schemas"]["StudentDetail"];
             activation: components["schemas"]["StudentActivation"];
+        };
+        /** @enum {string} */
+        RoomType: "KELAS" | "LAB" | "AULA" | "SEMINAR";
+        /**
+         * @description INACTIVE: ruang tidak dipakai (mis. renovasi)
+         * @enum {string}
+         */
+        RoomStatus: "ACTIVE" | "INACTIVE";
+        Room: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Huruf kapital, angka, '-' atau '_'; unik
+             * @example K-201
+             */
+            code: string;
+            /** @example Ruang Kuliah 201 */
+            name: string;
+            /** @example Gedung K */
+            building: string;
+            /** @example 2 */
+            floor: number | null;
+            /** @example 40 */
+            capacity: number;
+            type: components["schemas"]["RoomType"];
+            /** @example Proyektor, AC */
+            notes: string | null;
+            status: components["schemas"]["RoomStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        RoomPage: {
+            items: components["schemas"]["Room"][];
+            page: number;
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            totalPages: number;
+        };
+        CreateRoomRequest: {
+            /**
+             * @description Huruf kapital, angka, '-' atau '_'; unik
+             * @example K-201
+             */
+            code: string;
+            /** @example Ruang Kuliah 201 */
+            name: string;
+            /** @example Gedung K */
+            building: string;
+            /** @example 2 */
+            floor?: number | null;
+            /** @example 40 */
+            capacity: number;
+            type: components["schemas"]["RoomType"];
+            /** @example Proyektor, AC */
+            notes?: string | null;
+        };
+        UpdateRoomRequest: {
+            /**
+             * @description Huruf kapital, angka, '-' atau '_'; unik
+             * @example K-201
+             */
+            code: string;
+            /** @example Ruang Kuliah 201 */
+            name: string;
+            /** @example Gedung K */
+            building: string;
+            /** @example 2 */
+            floor?: number | null;
+            /** @example 40 */
+            capacity: number;
+            type: components["schemas"]["RoomType"];
+            /** @example Proyektor, AC */
+            notes?: string | null;
+            status: components["schemas"]["RoomStatus"];
+            /**
+             * Format: int64
+             * @description Versi yang terakhir dibaca klien (optimistic locking)
+             */
+            version: number;
         };
     };
     responses: {
@@ -2283,6 +2406,147 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listRooms: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                /** @description Field: code, name, building, capacity */
+                sort?: string;
+                /** @description Cari kode, nama, atau gedung */
+                q?: string;
+                type?: components["schemas"]["RoomType"];
+                status?: components["schemas"]["RoomStatus"];
+                /** @description Hanya ruang dengan kapasitas minimal ini */
+                minCapacity?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description Dibuat */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dihapus */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
 }

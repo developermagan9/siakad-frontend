@@ -73,6 +73,12 @@ export const router = createBrowserRouter([
               import('@/features/academic/FacultiesPage').then((m) => m.FacultiesPage),
             ),
           },
+          {
+            path: 'ruang',
+            lazy: guarded('room:read', () =>
+              import('@/features/rooms/RoomsPage').then((m) => m.RoomsPage),
+            ),
+          },
           // Manajemen akses.
           {
             path: 'pengguna',

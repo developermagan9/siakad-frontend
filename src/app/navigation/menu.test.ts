@@ -21,6 +21,13 @@ describe('menu', () => {
     expect(firstAllowedPath(perms, true)).toBe('/beranda')
   })
 
+  it('shows Ruang Kuliah under Data Akademik for room:read', () => {
+    const sections = visibleMenu(has(['room:read']))
+    expect(sections.map((s) => s.title)).toEqual(['Data Akademik', 'Akun'])
+    expect(sections[0]?.items.map((i) => i.path)).toEqual(['/ruang'])
+    expect(firstAllowedPath(has(['room:read']))).toBe('/ruang')
+  })
+
   it('sends users to the first page they can open', () => {
     expect(firstAllowedPath(has(['user:read', 'role:read']))).toBe('/pengguna')
     expect(firstAllowedPath(has(['role:read']))).toBe('/peran')
