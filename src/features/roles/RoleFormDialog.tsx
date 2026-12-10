@@ -21,7 +21,7 @@ const schema = z.object({
   permissions: z.array(z.string()),
 })
 
-/** Tambah (role = undefined) atau ubah peran kustom. */
+/** Tambah (role = undefined) atau ubah peran (kustom maupun bawaan selain SUPER_ADMIN). */
 export function RoleFormDialog({
   open,
   onOpenChange,
@@ -86,12 +86,13 @@ function RoleForm({ role, onDone }: { role?: Role; onDone: () => void }) {
     }
   })
 
-  // Izin yang tidak dimiliki aktor tidak bisa diberikan/dicabut (aturan backend).
+  // Izin yang tidak dimiliki aktor tidak bisa diberikan/dicabut (aturan backend), kecuali izin
+  // swalayan yang hanya membuka data milik pemegangnya sendiri.
   const permissionOptions = (permissions.data ?? []).map((p) => ({
     value: p.code,
-    label: p.description,
+    label: p.selfService ? `${p.description} · swalayan` : p.description,
     group: p.module,
-    disabled: !hasPermission(p.code),
+    disabled: !p.selfService && !hasPermission(p.code),
     disabledReason: 'Anda tidak memiliki izin ini.',
   }))
 

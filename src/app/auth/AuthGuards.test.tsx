@@ -12,6 +12,7 @@ const baseUser: UserInfo = {
   roles: [],
   permissions: ['user:read'],
   mustChangePassword: false,
+  studentId: null,
 }
 
 function renderAt(path: string, user: UserInfo | null) {

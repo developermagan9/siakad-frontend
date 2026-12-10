@@ -68,8 +68,8 @@ export function RequirePermission({
   return hasPermission(permission) ? children : <ForbiddenPage />
 }
 
-/** "/" → menu pertama yang boleh diakses pengguna. */
+/** "/" → menu pertama yang boleh diakses pengguna (mahasiswa: Beranda). */
 export function HomeRedirect() {
-  const { hasPermission } = useAuth()
-  return <Navigate to={firstAllowedPath(hasPermission)} replace />
+  const { hasPermission, user } = useAuth()
+  return <Navigate to={firstAllowedPath(hasPermission, !!user?.studentId)} replace />
 }

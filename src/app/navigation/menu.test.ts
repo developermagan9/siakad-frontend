@@ -14,6 +14,13 @@ describe('menu', () => {
     expect(sections).toEqual(['Akun'])
   })
 
+  it('shows the student section only to accounts linked to a student', () => {
+    const perms = has(['student:read_own'])
+    expect(visibleMenu(perms, false).map((s) => s.title)).toEqual(['Akun'])
+    expect(visibleMenu(perms, true).map((s) => s.title)).toEqual(['Mahasiswa', 'Akun'])
+    expect(firstAllowedPath(perms, true)).toBe('/beranda')
+  })
+
   it('sends users to the first page they can open', () => {
     expect(firstAllowedPath(has(['user:read', 'role:read']))).toBe('/pengguna')
     expect(firstAllowedPath(has(['role:read']))).toBe('/peran')

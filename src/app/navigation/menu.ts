@@ -1,4 +1,14 @@
-import { KeyRound, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
+import {
+  Building2,
+  GraduationCap,
+  House,
+  IdCard,
+  KeyRound,
+  ShieldCheck,
+  UserRoundCog,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 
 export type MenuItem = {
   title: string
@@ -6,6 +16,8 @@ export type MenuItem = {
   icon: LucideIcon
   /** Izin yang dibutuhkan; kosong = semua pengguna yang sudah masuk. */
   permission?: string
+  /** Hanya untuk akun yang terhubung dengan data mahasiswa (halaman swalayan). */
+  studentOnly?: boolean
 }
 
 export type MenuSection = {
@@ -21,6 +33,33 @@ export type MenuSection = {
  */
 export const menu: MenuSection[] = [
   {
+    title: 'Mahasiswa',
+    items: [
+      {
+        title: 'Beranda',
+        path: '/beranda',
+        icon: House,
+        permission: 'student:read_own',
+        studentOnly: true,
+      },
+      {
+        title: 'Biodata',
+        path: '/biodata',
+        icon: IdCard,
+        permission: 'student:read_own',
+        studentOnly: true,
+      },
+    ],
+  },
+  {
+    title: 'Data Akademik',
+    items: [
+      { title: 'Mahasiswa', path: '/mahasiswa', icon: GraduationCap, permission: 'student:read' },
+      { title: 'Dosen', path: '/dosen', icon: UserRoundCog, permission: 'lecturer:read' },
+      { title: 'Fakultas & Prodi', path: '/fakultas', icon: Building2, permission: 'faculty:read' },
+    ],
+  },
+  {
     title: 'Manajemen Akses',
     items: [
       { title: 'Pengguna', path: '/pengguna', icon: Users, permission: 'user:read' },
@@ -34,16 +73,25 @@ export const menu: MenuSection[] = [
 ]
 
 /** Menu yang boleh dilihat pengguna; section kosong dibuang. */
-export function visibleMenu(hasPermission: (permission: string) => boolean): MenuSection[] {
+export function visibleMenu(
+  hasPermission: (permission: string) => boolean,
+  isStudent = false,
+): MenuSection[] {
   return menu
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => !item.permission || hasPermission(item.permission)),
+      items: section.items.filter(
+        (item) =>
+          (!item.studentOnly || isStudent) && (!item.permission || hasPermission(item.permission)),
+      ),
     }))
     .filter((section) => section.items.length > 0)
 }
 
 /** Halaman pertama yang boleh diakses (tujuan setelah login / saat membuka "/"). */
-export function firstAllowedPath(hasPermission: (permission: string) => boolean): string {
-  return visibleMenu(hasPermission)[0]?.items[0]?.path ?? '/akun'
+export function firstAllowedPath(
+  hasPermission: (permission: string) => boolean,
+  isStudent = false,
+): string {
+  return visibleMenu(hasPermission, isStudent)[0]?.items[0]?.path ?? '/akun'
 }

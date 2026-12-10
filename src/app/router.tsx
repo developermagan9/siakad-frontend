@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { GuestOnly, HomeRedirect, RequireAuth, RequirePermission } from '@/app/auth/AuthGuards'
 import { AppLayout } from '@/app/layout/AppLayout'
@@ -34,38 +35,62 @@ export const router = createBrowserRouter([
             lazy: () =>
               import('@/features/account/AccountPage').then((m) => ({ Component: m.AccountPage })),
           },
+          // Swalayan mahasiswa (data milik akun yang login).
+          {
+            path: 'beranda',
+            lazy: guarded('student:read_own', () =>
+              import('@/features/student/StudentHomePage').then((m) => m.StudentHomePage),
+            ),
+          },
+          {
+            path: 'biodata',
+            lazy: guarded('student:read_own', () =>
+              import('@/features/student/BiodataPage').then((m) => m.BiodataPage),
+            ),
+          },
+          // Data akademik.
+          {
+            path: 'mahasiswa',
+            lazy: guarded('student:read', () =>
+              import('@/features/academic/StudentsPage').then((m) => m.StudentsPage),
+            ),
+          },
+          {
+            path: 'mahasiswa/:id',
+            lazy: guarded('student:read', () =>
+              import('@/features/academic/StudentDetailPage').then((m) => m.StudentDetailPage),
+            ),
+          },
+          {
+            path: 'dosen',
+            lazy: guarded('lecturer:read', () =>
+              import('@/features/academic/LecturersPage').then((m) => m.LecturersPage),
+            ),
+          },
+          {
+            path: 'fakultas',
+            lazy: guarded('faculty:read', () =>
+              import('@/features/academic/FacultiesPage').then((m) => m.FacultiesPage),
+            ),
+          },
+          // Manajemen akses.
           {
             path: 'pengguna',
-            lazy: () =>
-              import('@/features/users/UsersPage').then((m) => ({
-                Component: () => (
-                  <RequirePermission permission="user:read">
-                    <m.UsersPage />
-                  </RequirePermission>
-                ),
-              })),
+            lazy: guarded('user:read', () =>
+              import('@/features/users/UsersPage').then((m) => m.UsersPage),
+            ),
           },
           {
             path: 'pengguna/:id',
-            lazy: () =>
-              import('@/features/users/UserDetailPage').then((m) => ({
-                Component: () => (
-                  <RequirePermission permission="user:read">
-                    <m.UserDetailPage />
-                  </RequirePermission>
-                ),
-              })),
+            lazy: guarded('user:read', () =>
+              import('@/features/users/UserDetailPage').then((m) => m.UserDetailPage),
+            ),
           },
           {
             path: 'peran',
-            lazy: () =>
-              import('@/features/roles/RolesPage').then((m) => ({
-                Component: () => (
-                  <RequirePermission permission="role:read">
-                    <m.RolesPage />
-                  </RequirePermission>
-                ),
-              })),
+            lazy: guarded('role:read', () =>
+              import('@/features/roles/RolesPage').then((m) => m.RolesPage),
+            ),
           },
           // Katalog komponen bersama, HANYA saat development (tidak ikut build produksi).
           ...(import.meta.env.DEV
@@ -85,3 +110,15 @@ export const router = createBrowserRouter([
     ],
   },
 ])
+
+/** Rute lazy yang hanya dirender bila pengguna memiliki izin (selain itu halaman 403). */
+function guarded(permission: string, load: () => Promise<ComponentType>) {
+  return () =>
+    load().then((Page) => ({
+      Component: () => (
+        <RequirePermission permission={permission}>
+          <Page />
+        </RequirePermission>
+      ),
+    }))
+}

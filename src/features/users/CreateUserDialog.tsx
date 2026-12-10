@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { useAuth } from '@/app/auth/useAuth'
 import { passwordError } from '@/features/auth/passwordPolicy'
-import { useRoles } from '@/features/roles/api'
+import { selfServiceChecker, usePermissions, useRoles } from '@/features/roles/api'
 import { generateTemporaryPassword, useCreateUser } from '@/features/users/api'
 import { TemporaryPasswordInput } from '@/features/users/components'
 import { roleOptions } from '@/features/users/roleOptions'
@@ -50,6 +50,7 @@ function CreateUserForm({ onDone }: { onDone: () => void }) {
   const { hasPermission, hasRole } = useAuth()
   const canReadRoles = hasPermission('role:read')
   const roles = useRoles(canReadRoles)
+  const permissions = usePermissions(canReadRoles)
   const navigate = useNavigate()
   const create = useCreateUser()
 
@@ -126,7 +127,11 @@ function CreateUserForm({ onDone }: { onDone: () => void }) {
           variant="card"
           loading={roles.isPending}
           emptyText="Belum ada peran."
-          options={roleOptions(roles.data, { isSuperAdmin: hasRole('SUPER_ADMIN'), hasPermission })}
+          options={roleOptions(roles.data, {
+            isSuperAdmin: hasRole('SUPER_ADMIN'),
+            hasPermission,
+            isSelfService: selfServiceChecker(permissions.data),
+          })}
         />
       )}
     </FormDialogForm>
