@@ -1,0 +1,8 @@
+dist
+node_modules
+pnpm-lock.yaml
+src/shared/api/schema.d.ts
+# Kode komponen shadcn dibiarkan sesuai upstream agar `shadcn add --diff` tetap bersih
+src/shared/ui
+src/shared/hooks/use-mobile.ts
+src/shared/lib/utils.ts

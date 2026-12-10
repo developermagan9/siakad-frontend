@@ -1,0 +1,214 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Tema kampus
+ * -----------
+ * --campus-* adalah warna identitas kampus: maroon #800000 + putih. Semua warna brand diturunkan
+ * dari variabel ini, jadi cukup ubah di sini bila identitas berubah.
+ *
+ * Turunan warna brand (dihitung otomatis dari --campus-primary):
+ *   --primary / --primary-foreground   tombol utama (maroon + teks putih, kontras 10.7:1)
+ *   --brand-text                       teks/ikon berwarna brand. Di mode gelap dicerahkan, karena
+ *                                      maroon di atas latar gelap tidak terbaca
+ *   --brand-soft                       latar tipis brand: menu aktif & hover di sidebar
+ *   --chart-brand                      garis/area seri utama di chart
+ *
+ * --accent milik shadcn SENGAJA netral (latar hover menu/dropdown/tabel), bukan warna aksen brand.
+ */
+:root {
+  --campus-primary: #800000;
+  --campus-primary-foreground: #ffffff;
+  --campus-accent: #800000;
+
+  --brand-text: var(--campus-primary);
+  --brand-soft: color-mix(in oklab, var(--campus-primary) 9%, white);
+  --brand-accent: var(--campus-accent);
+
+  --background: oklch(0.975 0.002 286);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: var(--campus-primary);
+  --primary-foreground: var(--campus-primary-foreground);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.96 0.002 286);
+  --muted-foreground: oklch(0.52 0 0);
+  --accent: oklch(0.96 0.002 286);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.925 0.002 286);
+  --input: oklch(0.91 0.002 286);
+  --ring: var(--campus-primary);
+  --radius: 0.625rem;
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.3 0 0);
+  --sidebar-primary: var(--campus-primary);
+  --sidebar-primary-foreground: var(--campus-primary-foreground);
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --sidebar-border: oklch(0.94 0.002 286);
+  --sidebar-ring: var(--campus-primary);
+
+  /*
+   * Chart (lihat skill dataviz). --chart-1..5 = palet kategorikal tervalidasi CVD (urutan tetap,
+   * jangan diputar). Kontras slot 2-5 < 3:1 di mode terang, jadi chart WAJIB menampilkan label
+   * berangka (legend + nilai) atau tabel.
+   */
+  --chart-brand: var(--campus-primary);
+  --chart-context: #c2c2c2;
+  --chart-grid: #e7e7e7;
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+
+  /* Status (selalu disertai ikon + label, tidak pernah warna saja) */
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-critical: #dc3c3d;
+  --status-neutral: #a3a3a3;
+  --delta-up: #006c10;
+  --delta-down: #c22b2c;
+}
+
+.dark {
+  --brand-text: color-mix(in oklab, var(--campus-primary) 40%, white);
+  --brand-soft: color-mix(in oklab, var(--campus-primary) 28%, #191919);
+
+  --background: oklch(0.13 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.195 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: var(--campus-primary);
+  --primary-foreground: var(--campus-primary-foreground);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--brand-text);
+
+  --sidebar: oklch(0.195 0 0);
+  --sidebar-foreground: oklch(0.85 0 0);
+  --sidebar-primary: var(--campus-primary);
+  --sidebar-primary-foreground: var(--campus-primary-foreground);
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: var(--brand-text);
+
+  --chart-brand: var(--brand-text);
+  --chart-context: #5c5c5c;
+  --chart-grid: #303030;
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+
+  --delta-up: #53c556;
+  --delta-down: #eb6263;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+
+  --color-brand: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-accent: var(--brand-accent);
+
+  --color-chart-brand: var(--chart-brand);
+  --color-chart-context: var(--chart-context);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-status-good: var(--status-good);
+  --color-status-warning: var(--status-warning);
+  --color-status-critical: var(--status-critical);
+  --color-status-neutral: var(--status-neutral);
+  --color-delta-up: var(--delta-up);
+  --color-delta-down: var(--delta-down);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Penyesuaian komponen shadcn tanpa mengubah kodenya (src/shared/ui tetap sama dengan upstream).
+ * Aturan di luar @layer menang atas utilitas Tailwind.
+ */
+
+/* Padding kartu: 16px di layar kecil, 20px mulai tablet. */
+@media (width >= 48rem) {
+  [data-slot='card'][data-size='default'] {
+    --card-spacing: calc(var(--spacing) * 5);
+  }
+}
+
+/* Menu sidebar yang tidak muat (layar pendek/zoom) tetap terlihat bisa di-scroll. */
+[data-slot='sidebar-content'] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-border) transparent;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  html {
+    @apply font-sans;
+  }
+}
