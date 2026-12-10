@@ -5,7 +5,7 @@ Query, React Router. Klien API di-generate dari OpenAPI backend.
 
 ## Menjalankan lokal
 
-Backend harus sudah jalan (lihat `siakad-backend/README.md` dan `DEVELOPMENT.md`).
+Backend harus sudah jalan (lihat `siakad-backend/DEVELOPMENT.md`).
 
 ```bash
 pnpm install
