@@ -1,5 +1,6 @@
 import {
   Building2,
+  DoorOpen,
   GraduationCap,
   House,
   IdCard,
@@ -57,6 +58,7 @@ export const menu: MenuSection[] = [
       { title: 'Mahasiswa', path: '/mahasiswa', icon: GraduationCap, permission: 'student:read' },
       { title: 'Dosen', path: '/dosen', icon: UserRoundCog, permission: 'lecturer:read' },
       { title: 'Fakultas & Prodi', path: '/fakultas', icon: Building2, permission: 'faculty:read' },
+      { title: 'Ruang Kuliah', path: '/ruang', icon: DoorOpen, permission: 'room:read' },
     ],
   },
   {
