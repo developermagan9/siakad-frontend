@@ -4,23 +4,6 @@
  */
 
 export interface paths {
-    "/api/v1/service-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Versi build layanan */
-        get: operations["getServiceStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -32,31 +15,9 @@ export interface paths {
         put?: never;
         /**
          * Masuk dengan username (NIM/NIP) atau email
-         * @description Membuka sesi baru, mengembalikan access token, dan menyetel cookie refresh token.
-         *     Setelah 5 kali gagal berturut-turut akun dikunci sementara 15 menit (`AUTH_ACCOUNT_LOCKED`).
+         * @description Akses: publik.
          */
         post: operations["login"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Perbarui access token dan putar refresh token
-         * @description Memakai cookie refresh token. `409 AUTH_REFRESH_STALE` berarti tab lain baru saja
-         *     memperbarui sesi; ulangi permintaan (cookie sudah diganti browser).
-         */
-        post: operations["refreshSession"];
         delete?: never;
         options?: never;
         head?: never;
@@ -72,7 +33,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Keluar (mengakhiri sesi ini) */
+        /**
+         * Keluar (mengakhiri sesi ini)
+         * @description Akses: publik.
+         */
         post: operations["logout"];
         delete?: never;
         options?: never;
@@ -91,7 +55,7 @@ export interface paths {
         put?: never;
         /**
          * Minta tautan reset kata sandi lewat email
-         * @description Respons selalu sama, baik akun ada maupun tidak.
+         * @description Akses: publik.
          */
         post: operations["forgotPassword"];
         delete?: never;
@@ -111,13 +75,129 @@ export interface paths {
         put?: never;
         /**
          * Atur kata sandi baru memakai token dari email
-         * @description Semua sesi pengguna diakhiri.
+         * @description Akses: publik.
          */
         post: operations["resetPassword"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Perbarui access token dan putar refresh token
+         * @description Akses: publik.
+         */
+        post: operations["refreshSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/faculties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daftar fakultas beserta program studinya
+         * @description Akses: izin faculty:read.
+         */
+        get: operations["listFaculties"];
+        put?: never;
+        /**
+         * Tambah fakultas
+         * @description Akses: izin faculty:read + faculty:write.
+         */
+        post: operations["createFaculty"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/faculties/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Hapus fakultas tanpa program studi
+         * @description Akses: izin faculty:read + faculty:write.
+         */
+        delete: operations["deleteFaculty"];
+        options?: never;
+        head?: never;
+        /**
+         * Ubah fakultas
+         * @description Akses: izin faculty:read + faculty:write.
+         */
+        patch: operations["updateFaculty"];
+        trace?: never;
+    };
+    "/api/v1/lecturers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daftar dosen
+         * @description Akses: salah satu izin: lecturer:read, student:read.
+         */
+        get: operations["listLecturers"];
+        put?: never;
+        /**
+         * Tambah dosen
+         * @description Akses: izin lecturer:read + lecturer:write.
+         */
+        post: operations["createLecturer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lecturers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detail dosen
+         * @description Akses: izin lecturer:read.
+         */
+        get: operations["getLecturer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Ubah dosen
+         * @description Akses: izin lecturer:read + lecturer:write.
+         */
+        patch: operations["updateLecturer"];
         trace?: never;
     };
     "/api/v1/me": {
@@ -127,7 +207,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pengguna saat ini beserta peran dan izin efektif */
+        /**
+         * Pengguna saat ini beserta peran dan izin efektif
+         * @description Akses: login.
+         */
         get: operations["getCurrentUser"];
         put?: never;
         post?: never;
@@ -148,7 +231,7 @@ export interface paths {
         put?: never;
         /**
          * Ganti kata sandi sendiri
-         * @description Sesi lain diakhiri; sesi ini tetap masuk. Juga dipakai untuk mengganti kata sandi sementara.
+         * @description Akses: login.
          */
         post: operations["changePassword"];
         delete?: never;
@@ -164,7 +247,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sesi aktif (perangkat yang sedang masuk) */
+        /**
+         * Sesi aktif (perangkat yang sedang masuk)
+         * @description Akses: login.
+         */
         get: operations["listMySessions"];
         put?: never;
         post?: never;
@@ -183,7 +269,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Keluar dari semua perangkat lain */
+        /**
+         * Keluar dari semua perangkat lain
+         * @description Akses: login.
+         */
         post: operations["revokeMyOtherSessions"];
         delete?: never;
         options?: never;
@@ -201,162 +290,30 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Akhiri satu sesi */
+        /**
+         * Akhiri satu sesi
+         * @description Akses: login.
+         */
         delete: operations["revokeMySession"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/users": {
+    "/api/v1/me/student": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Daftar pengguna (pagination, pencarian, filter) */
-        get: operations["listUsers"];
-        put?: never;
-        /** Tambah pengguna (kata sandi sementara, wajib diganti saat login pertama) */
-        post: operations["createUser"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        /** Detail pengguna */
-        get: operations["getUser"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Ubah username, nama, dan email (optimistic locking lewat version) */
-        patch: operations["updateUser"];
-        trace?: never;
-    };
-    "/api/v1/users/{id}/roles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        get?: never;
         /**
-         * Atur peran pengguna
-         * @description Hanya peran yang izinnya Anda miliki yang bisa diberikan; Super Admin hanya oleh Super Admin.
+         * Biodata mahasiswa milik sendiri (swalayan)
+         * @description Akses: izin student:read_own.
          */
-        put: operations["setUserRoles"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        /** Aktifkan atau nonaktifkan pengguna (menonaktifkan mengakhiri semua sesi) */
-        put: operations["setUserStatus"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}/unlock": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Buka kunci akun yang terkunci karena gagal login berulang */
-        post: operations["unlockUser"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}/reset-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Setel kata sandi sementara (wajib diganti, semua sesi diakhiri) */
-        post: operations["resetUserPassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        /** Sesi aktif pengguna */
-        get: operations["listUserSessions"];
+        get: operations["getMyStudent"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}/revoke-sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Paksa keluar dari semua perangkat */
-        post: operations["revokeUserSessions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -370,7 +327,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Katalog izin */
+        /**
+         * Katalog izin
+         * @description Akses: izin role:read.
+         */
         get: operations["listPermissions"];
         put?: never;
         post?: never;
@@ -387,10 +347,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Daftar peran */
+        /**
+         * Daftar peran
+         * @description Akses: izin role:read.
+         */
         get: operations["listRoles"];
         put?: never;
-        /** Tambah peran kustom */
+        /**
+         * Tambah peran kustom
+         * @description Akses: izin role:read + role:write.
+         */
         post: operations["createRole"];
         delete?: never;
         options?: never;
@@ -402,152 +368,100 @@ export interface paths {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
+            path?: never;
             cookie?: never;
         };
-        /** Detail peran */
+        /**
+         * Detail peran
+         * @description Akses: izin role:read.
+         */
         get: operations["getRole"];
         put?: never;
         post?: never;
-        /** Hapus peran kustom yang tidak dipakai */
+        /**
+         * Hapus peran kustom yang tidak dipakai
+         * @description Akses: izin role:read + role:write.
+         */
         delete: operations["deleteRole"];
         options?: never;
         head?: never;
-        /** Ubah peran kustom (berlaku langsung untuk semua pemegang peran) */
+        /**
+         * Ubah peran kustom (berlaku langsung untuk semua pemegang peran)
+         * @description Akses: izin role:read + role:write.
+         */
         patch: operations["updateRole"];
         trace?: never;
     };
-    "/api/v1/me/student": {
+    "/api/v1/rooms": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Biodata mahasiswa milik sendiri (swalayan) */
-        get: operations["getMyStudent"];
+        /**
+         * Daftar ruang kuliah
+         * @description Akses: izin room:read.
+         */
+        get: operations["listRooms"];
         put?: never;
-        post?: never;
+        /**
+         * Tambah ruang kuliah
+         * @description Akses: izin room:read + room:write.
+         */
+        post: operations["createRoom"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/faculties": {
+    "/api/v1/rooms/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Daftar fakultas beserta program studinya */
-        get: operations["listFaculties"];
-        put?: never;
-        /** Tambah fakultas */
-        post: operations["createFaculty"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/faculties/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        get?: never;
+        /**
+         * Detail ruang kuliah
+         * @description Akses: izin room:read.
+         */
+        get: operations["getRoom"];
         put?: never;
         post?: never;
-        /** Hapus fakultas tanpa program studi */
-        delete: operations["deleteFaculty"];
+        /**
+         * Hapus ruang kuliah
+         * @description Akses: izin room:read + room:write.
+         */
+        delete: operations["deleteRoom"];
         options?: never;
         head?: never;
-        /** Ubah fakultas */
-        patch: operations["updateFaculty"];
+        /**
+         * Ubah ruang kuliah
+         * @description Akses: izin room:read + room:write.
+         */
+        patch: operations["updateRoom"];
         trace?: never;
     };
-    "/api/v1/study-programs": {
+    "/api/v1/service-status": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Daftar program studi (izin faculty:read, student:read, atau lecturer:read) */
-        get: operations["listStudyPrograms"];
-        put?: never;
-        /** Tambah program studi */
-        post: operations["createStudyProgram"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/study-programs/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Hapus program studi yang tidak dipakai */
-        delete: operations["deleteStudyProgram"];
-        options?: never;
-        head?: never;
-        /** Ubah program studi */
-        patch: operations["updateStudyProgram"];
-        trace?: never;
-    };
-    "/api/v1/lecturers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Daftar dosen (izin lecturer:read atau student:read) */
-        get: operations["listLecturers"];
-        put?: never;
-        /** Tambah dosen */
-        post: operations["createLecturer"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/lecturers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        /** Detail dosen */
-        get: operations["getLecturer"];
+        /**
+         * Versi build layanan
+         * @description Akses: publik.
+         */
+        get: operations["getServiceStatus"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Ubah dosen */
-        patch: operations["updateLecturer"];
+        patch?: never;
         trace?: never;
     };
     "/api/v1/students": {
@@ -557,12 +471,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Daftar mahasiswa */
+        /**
+         * Daftar mahasiswa
+         * @description Akses: izin student:read.
+         */
         get: operations["listStudents"];
         put?: never;
         /**
          * Tambah mahasiswa beserta akun login (username = NIM, peran Mahasiswa)
-         * @description Bila mahasiswa punya email dan email aktif di server, tautan "atur kata sandi" (berlaku 7 hari) dikirim ke email; bila tidak, respons berisi kata sandi sementara yang hanya ditampilkan sekali.
+         * @description Akses: izin student:read + student:write.
          */
         post: operations["createStudent"];
         delete?: never;
@@ -575,19 +492,23 @@ export interface paths {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
+            path?: never;
             cookie?: never;
         };
-        /** Detail mahasiswa */
+        /**
+         * Detail mahasiswa
+         * @description Akses: izin student:read.
+         */
         get: operations["getStudent"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Ubah data mahasiswa (NIM tidak dapat diubah) */
+        /**
+         * Ubah data mahasiswa (NIM tidak dapat diubah)
+         * @description Akses: izin student:read + student:write.
+         */
         patch: operations["updateStudent"];
         trace?: never;
     };
@@ -595,14 +516,15 @@ export interface paths {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
+            path?: never;
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Kirim ulang aktivasi akun (tautan email atau kata sandi sementara baru) */
+        /**
+         * Kirim ulang aktivasi akun (tautan email atau kata sandi sementara baru)
+         * @description Akses: izin student:read + student:write.
+         */
         post: operations["resendStudentActivation"];
         delete?: never;
         options?: never;
@@ -610,318 +532,348 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/rooms": {
+    "/api/v1/study-programs": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Daftar ruang kuliah (izin room:read) */
-        get: operations["listRooms"];
+        /**
+         * Daftar program studi
+         * @description Akses: salah satu izin: faculty:read, student:read, lecturer:read.
+         */
+        get: operations["listStudyPrograms"];
         put?: never;
-        /** Tambah ruang kuliah (izin room:write) */
-        post: operations["createRoom"];
+        /**
+         * Tambah program studi
+         * @description Akses: izin faculty:read + faculty:write.
+         */
+        post: operations["createStudyProgram"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/rooms/{id}": {
+    "/api/v1/study-programs/{id}": {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
+            path?: never;
             cookie?: never;
         };
-        /** Detail ruang kuliah (izin room:read) */
-        get: operations["getRoom"];
+        get?: never;
         put?: never;
         post?: never;
-        /** Hapus ruang kuliah (izin room:write) */
-        delete: operations["deleteRoom"];
+        /**
+         * Hapus program studi yang tidak dipakai
+         * @description Akses: izin faculty:read + faculty:write.
+         */
+        delete: operations["deleteStudyProgram"];
         options?: never;
         head?: never;
-        /** Ubah ruang kuliah (izin room:write) */
-        patch: operations["updateRoom"];
+        /**
+         * Ubah program studi
+         * @description Akses: izin faculty:read + faculty:write.
+         */
+        patch: operations["updateStudyProgram"];
+        trace?: never;
+    };
+    "/api/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daftar pengguna (pagination, pencarian, filter)
+         * @description Akses: izin user:read.
+         */
+        get: operations["listUsers"];
+        put?: never;
+        /**
+         * Tambah pengguna (kata sandi sementara, wajib diganti saat login pertama)
+         * @description Akses: izin user:read + user:write.
+         */
+        post: operations["createUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detail pengguna
+         * @description Akses: izin user:read.
+         */
+        get: operations["getUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Ubah username, nama, dan email (optimistic locking lewat version)
+         * @description Akses: izin user:read + user:write.
+         */
+        patch: operations["updateUser"];
+        trace?: never;
+    };
+    "/api/v1/users/{id}/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Setel kata sandi sementara (wajib diganti, semua sesi diakhiri)
+         * @description Akses: izin user:read + user:write.
+         */
+        post: operations["resetUserPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}/revoke-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Paksa keluar dari semua perangkat
+         * @description Akses: izin user:read + user:write.
+         */
+        post: operations["revokeUserSessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Atur peran pengguna
+         * @description Akses: izin user:read + user:write.
+         */
+        put: operations["setUserRoles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sesi aktif pengguna
+         * @description Akses: izin user:read.
+         */
+        get: operations["listUserSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Aktifkan atau nonaktifkan pengguna (menonaktifkan mengakhiri semua sesi)
+         * @description Akses: izin user:read + user:write.
+         */
+        put: operations["setUserStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Buka kunci akun yang terkunci karena gagal login berulang
+         * @description Akses: izin user:read + user:write.
+         */
+        post: operations["unlockUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        FieldError: {
-            field: string;
-            message: string;
+        AdminResetPasswordRequest: {
+            newPassword: string;
         };
-        ProblemDetail: {
-            type: string;
-            title: string;
-            status: number;
-            detail?: string;
-            instance?: string;
-            /** @description Kode error stabil */
-            code: string;
-            traceId?: string;
-            errors?: components["schemas"]["FieldError"][];
-        };
-        ServiceStatus: {
-            status_code: number;
-            version: string;
-            tag: string;
-            hashCommit: string;
-            buildTime: string;
-            appName: string;
-            appDesc: string;
-        };
-        RoleRef: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            name: string;
-        };
-        LoginRequest: {
-            /** @description Username */
-            username: string;
-            password: string;
-        };
-        UserInfo: {
-            /** Format: uuid */
-            id: string;
-            username: string;
+        AdvisorRef: {
             email: string | null;
             fullName: string;
-            roles: components["schemas"]["RoleRef"][];
-            /** @description Izin efektif (Super Admin memiliki semua izin) */
-            permissions: string[];
-            mustChangePassword: boolean;
-            /**
-             * Format: uuid
-             * @description Terisi bila akun milik mahasiswa
-             */
-            studentId: string | null;
+            /** Format: uuid */
+            id: string;
+            nidn: string | null;
         };
         AuthResponse: {
             accessToken: string;
-            /** @example Bearer */
-            tokenType: string;
-            /** @description Umur access token dalam detik */
             expiresIn: number;
+            tokenType: string;
             user: components["schemas"]["UserInfo"];
         };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
         };
-        ForgotPasswordRequest: {
-            /** @description Username atau email */
-            identity: string;
-        };
-        ResetPasswordRequest: {
-            token: string;
-            newPassword: string;
-        };
-        MessageResponse: {
-            message: string;
-        };
-        SessionInfo: {
-            /** Format: uuid */
-            id: string;
-            ipAddress: string | null;
-            userAgent: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            lastSeenAt: string;
-            /** Format: date-time */
-            expiresAt: string;
-            current: boolean;
-        };
-        RevokeResult: {
-            revoked: number;
-        };
-        /** @enum {string} */
-        UserStatus: "ACTIVE" | "DISABLED";
-        UserSummary: {
-            /** Format: uuid */
-            id: string;
-            username: string;
-            fullName: string;
-            email: string | null;
-            status: components["schemas"]["UserStatus"];
-            locked: boolean;
-            /** Format: date-time */
-            lockedUntil: string | null;
-            mustChangePassword: boolean;
-            roles: components["schemas"]["RoleRef"][];
-            /** Format: date-time */
-            lastLoginAt: string | null;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        UserDetail: components["schemas"]["UserSummary"] & {
-            /** Format: date-time */
-            passwordChangedAt: string | null;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: int64 */
-            version: number;
-        };
-        UserPage: {
-            items: components["schemas"]["UserSummary"][];
-            page: number;
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            totalPages: number;
-        };
-        CreateUserRequest: {
-            username: string;
-            fullName: string;
-            /** Format: email */
-            email?: string | null;
-            /** @description Kata sandi sementara */
-            password: string;
-            roleIds: string[];
-        };
-        UpdateUserRequest: {
-            username: string;
-            fullName: string;
-            /** Format: email */
-            email?: string | null;
-            /** Format: int64 */
-            version: number;
-        };
-        SetRolesRequest: {
-            roleIds: string[];
-        };
-        SetStatusRequest: {
-            status: components["schemas"]["UserStatus"];
-        };
-        AdminResetPasswordRequest: {
-            newPassword: string;
-        };
-        Permission: {
-            /** @example user:read */
-            code: string;
-            module: string;
-            description: string;
-            /** @description Izin swalayan (_own): hanya membuka data milik pemegangnya; dikecualikan dari aturan anti-eskalasi */
-            selfService: boolean;
-        };
-        RoleDetail: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            name: string;
-            description: string | null;
-            builtin: boolean;
-            permissions: string[];
-            userCount: number;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: int64 */
-            version: number;
-        };
-        CreateRoleRequest: {
-            code: string;
-            name: string;
-            description?: string | null;
-            permissions: string[];
-        };
-        UpdateRoleRequest: {
-            name: string;
-            description?: string | null;
-            permissions: string[];
-            /** Format: int64 */
-            version: number;
-        };
-        /** @enum {string} */
-        StudyProgramLevel: "D3" | "D4" | "S1" | "S2" | "S3" | "PROFESI";
-        Faculty: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            name: string;
-            studyPrograms: components["schemas"]["StudyProgram"][];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: int64 */
-            version: number;
-        };
-        StudyProgram: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            facultyId: string;
-            facultyCode: string;
-            facultyName: string;
-            code: string;
-            name: string;
-            level: components["schemas"]["StudyProgramLevel"];
-            studentCount: number;
-            lecturerCount: number;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: int64 */
-            version: number;
-        };
         CreateFacultyRequest: {
             code: string;
             name: string;
         };
-        UpdateFacultyRequest: {
+        CreateLecturerRequest: {
+            /** Format: email */
+            email?: string | null;
+            fullName: string;
+            nidn?: string | null;
+            /** Format: uuid */
+            studyProgramId?: string | null;
+        };
+        CreateRoleRequest: {
             code: string;
+            description?: string | null;
             name: string;
-            /** Format: int64 */
-            version: number;
+            permissions: string[];
+        };
+        CreateRoomRequest: {
+            building: string;
+            capacity: number;
+            code: string;
+            floor?: number | null;
+            name: string;
+            notes?: string | null;
+            type: components["schemas"]["RoomType"];
+        };
+        CreateStudentRequest: {
+            address?: string | null;
+            /** Format: uuid */
+            advisorId?: string | null;
+            /** Format: date */
+            birthDate?: string | null;
+            birthPlace?: string | null;
+            /** Format: email */
+            email?: string | null;
+            entryYear: number;
+            fullName: string;
+            gender?: components["schemas"]["Gender"] | null;
+            nim: string;
+            phone?: string | null;
+            /** Format: uuid */
+            studyProgramId: string;
+        };
+        CreateStudentResponse: {
+            activation: components["schemas"]["StudentActivation"];
+            student: components["schemas"]["StudentDetail"];
         };
         CreateStudyProgramRequest: {
+            code: string;
             /** Format: uuid */
             facultyId: string;
-            code: string;
-            name: string;
             level: components["schemas"]["StudyProgramLevel"];
+            name: string;
         };
-        UpdateStudyProgramRequest: {
-            /** Format: uuid */
-            facultyId: string;
+        CreateUserRequest: {
+            /** Format: email */
+            email?: string | null;
+            fullName: string;
+            password: string;
+            roleIds: string[];
+            username: string;
+        };
+        Faculty: {
             code: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
             name: string;
-            level: components["schemas"]["StudyProgramLevel"];
+            studyPrograms: components["schemas"]["StudyProgram"][];
+            /** Format: date-time */
+            updatedAt: string;
             /** Format: int64 */
             version: number;
         };
-        StudyProgramRef: {
+        FacultyRef: {
+            code: string;
             /** Format: uuid */
             id: string;
-            code: string;
             name: string;
-            level: components["schemas"]["StudyProgramLevel"];
+        };
+        FieldError: {
+            field: string;
+            message: string;
+        };
+        ForgotPasswordRequest: {
+            identity: string;
         };
         /** @enum {string} */
-        LecturerStatus: "ACTIVE" | "INACTIVE";
+        Gender: "L" | "P";
         Lecturer: {
-            /** Format: uuid */
-            id: string;
-            nidn: string | null;
-            fullName: string;
-            email: string | null;
-            studyProgram: components["schemas"]["StudyProgramRef"] | null;
-            status: components["schemas"]["LecturerStatus"];
-            /** @description Jumlah mahasiswa bimbingan (dosen wali) */
             adviseeCount: number;
             /** Format: date-time */
             createdAt: string;
+            email: string | null;
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+            nidn: string | null;
+            status: components["schemas"]["LecturerStatus"];
+            studyProgram: components["schemas"]["StudyProgramRef"] | null;
             /** Format: date-time */
             updatedAt: string;
             /** Format: int64 */
@@ -935,175 +887,75 @@ export interface components {
             totalItems: number;
             totalPages: number;
         };
-        CreateLecturerRequest: {
-            nidn?: string | null;
-            fullName: string;
-            /** Format: email */
-            email?: string | null;
-            /** Format: uuid */
-            studyProgramId?: string | null;
-        };
-        UpdateLecturerRequest: {
-            nidn?: string | null;
-            fullName: string;
-            /** Format: email */
-            email?: string | null;
-            /** Format: uuid */
-            studyProgramId?: string | null;
-            status: components["schemas"]["LecturerStatus"];
-            /** Format: int64 */
-            version: number;
-        };
-        /**
-         * @description ACTIVE aktif, LEAVE cuti, GRADUATED lulus, DROPPED_OUT keluar/DO, INACTIVE nonaktif
-         * @enum {string}
-         */
-        StudentStatus: "ACTIVE" | "LEAVE" | "GRADUATED" | "DROPPED_OUT" | "INACTIVE";
         /** @enum {string} */
-        Gender: "L" | "P";
-        StudentSummary: {
-            /** Format: uuid */
-            id: string;
-            nim: string;
-            fullName: string;
-            studyProgram: components["schemas"]["StudyProgramRef"];
-            entryYear: number;
-            status: components["schemas"]["StudentStatus"];
-            advisorName: string | null;
+        LecturerStatus: "ACTIVE" | "INACTIVE";
+        LoginRequest: {
+            password: string;
+            username: string;
         };
-        StudentPage: {
-            items: components["schemas"]["StudentSummary"][];
-            page: number;
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            totalPages: number;
+        MessageResponse: {
+            message: string;
         };
-        StudentAccount: {
-            status: components["schemas"]["UserStatus"];
-            locked: boolean;
-            mustChangePassword: boolean;
-            /** Format: date-time */
-            lastLoginAt: string | null;
-        };
-        FacultyRef: {
-            /** Format: uuid */
-            id: string;
+        Permission: {
             code: string;
-            name: string;
+            description: string;
+            module: string;
+            selfService: boolean;
         };
-        AdvisorRef: {
+        ProblemDetail: {
+            code: string;
+            detail?: string;
+            errors?: components["schemas"]["FieldError"][];
+            instance?: string;
+            status: number;
+            title: string;
             /** Format: uuid */
-            id: string;
-            fullName: string;
-            nidn: string | null;
-            email: string | null;
+            traceId?: string;
+            type: string;
         };
-        StudentDetail: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            userId: string;
-            nim: string;
-            fullName: string;
-            email: string | null;
-            studyProgram: components["schemas"]["StudyProgramRef"];
-            faculty: components["schemas"]["FacultyRef"];
-            entryYear: number;
-            status: components["schemas"]["StudentStatus"];
-            gender: components["schemas"]["Gender"] | null;
-            birthPlace: string | null;
-            /** Format: date */
-            birthDate: string | null;
-            phone: string | null;
-            address: string | null;
-            advisor: components["schemas"]["AdvisorRef"] | null;
-            /** @description Hanya untuk administrator (tidak ada di /me/student) */
-            account?: components["schemas"]["StudentAccount"];
+        ResetPasswordRequest: {
+            newPassword: string;
+            token: string;
+        };
+        RevokeResult: {
+            /** Format: int64 */
+            revoked: number;
+        };
+        RoleDetail: {
+            builtin: boolean;
+            code: string;
             /** Format: date-time */
             createdAt: string;
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            permissions: string[];
             /** Format: date-time */
             updatedAt: string;
+            userCount: number;
             /** Format: int64 */
             version: number;
         };
-        CreateStudentRequest: {
-            /** @description Juga menjadi username login */
-            nim: string;
-            fullName: string;
-            /** Format: email */
-            email?: string | null;
-            /** Format: uuid */
-            studyProgramId: string;
-            entryYear: number;
-            gender?: components["schemas"]["Gender"] | null;
-            birthPlace?: string | null;
-            /** Format: date */
-            birthDate?: string | null;
-            phone?: string | null;
-            address?: string | null;
-            /** Format: uuid */
-            advisorId?: string | null;
-        };
-        UpdateStudentRequest: {
-            fullName: string;
-            /** Format: email */
-            email?: string | null;
-            /** Format: uuid */
-            studyProgramId: string;
-            entryYear: number;
-            gender?: components["schemas"]["Gender"] | null;
-            birthPlace?: string | null;
-            /** Format: date */
-            birthDate?: string | null;
-            phone?: string | null;
-            address?: string | null;
-            /** Format: uuid */
-            advisorId?: string | null;
-            status: components["schemas"]["StudentStatus"];
-            /** Format: int64 */
-            version: number;
-        };
-        StudentActivation: {
-            /** @enum {string} */
-            method: "EMAIL" | "TEMPORARY_PASSWORD";
-            email: string | null;
-            /** @description Hanya terisi untuk metode TEMPORARY_PASSWORD; ditampilkan sekali */
-            temporaryPassword: string | null;
-        };
-        CreateStudentResponse: {
-            student: components["schemas"]["StudentDetail"];
-            activation: components["schemas"]["StudentActivation"];
-        };
-        /** @enum {string} */
-        RoomType: "KELAS" | "LAB" | "AULA" | "SEMINAR";
-        /**
-         * @description INACTIVE: ruang tidak dipakai (mis. renovasi)
-         * @enum {string}
-         */
-        RoomStatus: "ACTIVE" | "INACTIVE";
-        Room: {
+        RoleRef: {
+            code: string;
             /** Format: uuid */
             id: string;
-            /**
-             * @description Huruf kapital, angka, '-' atau '_'; unik
-             * @example K-201
-             */
-            code: string;
-            /** @example Ruang Kuliah 201 */
             name: string;
-            /** @example Gedung K */
+        };
+        Room: {
             building: string;
-            /** @example 2 */
-            floor: number | null;
-            /** @example 40 */
             capacity: number;
-            type: components["schemas"]["RoomType"];
-            /** @example Proyektor, AC */
-            notes: string | null;
-            status: components["schemas"]["RoomStatus"];
+            code: string;
             /** Format: date-time */
             createdAt: string;
+            floor: number | null;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            notes: string | null;
+            status: components["schemas"]["RoomStatus"];
+            type: components["schemas"]["RoomType"];
             /** Format: date-time */
             updatedAt: string;
             /** Format: int64 */
@@ -1117,47 +969,251 @@ export interface components {
             totalItems: number;
             totalPages: number;
         };
-        CreateRoomRequest: {
-            /**
-             * @description Huruf kapital, angka, '-' atau '_'; unik
-             * @example K-201
-             */
+        /** @enum {string} */
+        RoomStatus: "ACTIVE" | "INACTIVE";
+        /** @enum {string} */
+        RoomType: "KELAS" | "LAB" | "AULA" | "SEMINAR";
+        ServiceStatus: {
+            appDesc: string;
+            appName: string;
+            buildTime: string;
+            hashCommit: string;
+            status_code: number;
+            tag: string;
+            version: string;
+        };
+        SessionInfo: {
+            /** Format: date-time */
+            createdAt: string;
+            current: boolean;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            ipAddress: string | null;
+            /** Format: date-time */
+            lastSeenAt: string;
+            userAgent: string | null;
+        };
+        SetRolesRequest: {
+            roleIds: string[];
+        };
+        SetStatusRequest: {
+            status: components["schemas"]["UserStatus"];
+        };
+        StudentAccount: {
+            /** Format: date-time */
+            lastLoginAt: string | null;
+            locked: boolean;
+            mustChangePassword: boolean;
+            status: components["schemas"]["UserStatus"];
+        };
+        StudentActivation: {
+            email: string | null;
+            /** @enum {string} */
+            method: "EMAIL" | "TEMPORARY_PASSWORD";
+            temporaryPassword: string | null;
+        };
+        StudentDetail: {
+            account?: components["schemas"]["StudentAccount"];
+            address: string | null;
+            advisor: components["schemas"]["AdvisorRef"] | null;
+            birthDate: string | null;
+            birthPlace: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            email: string | null;
+            entryYear: number;
+            faculty: components["schemas"]["FacultyRef"];
+            fullName: string;
+            gender: components["schemas"]["Gender"] | null;
+            /** Format: uuid */
+            id: string;
+            nim: string;
+            phone: string | null;
+            status: components["schemas"]["StudentStatus"];
+            studyProgram: components["schemas"]["StudyProgramRef"];
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            userId: string;
+            /** Format: int64 */
+            version: number;
+        };
+        StudentPage: {
+            items: components["schemas"]["StudentSummary"][];
+            page: number;
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            totalPages: number;
+        };
+        /** @enum {string} */
+        StudentStatus: "ACTIVE" | "LEAVE" | "GRADUATED" | "DROPPED_OUT" | "INACTIVE";
+        StudentSummary: {
+            advisorName: string | null;
+            entryYear: number;
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+            nim: string;
+            status: components["schemas"]["StudentStatus"];
+            studyProgram: components["schemas"]["StudyProgramRef"];
+        };
+        StudyProgram: {
             code: string;
-            /** @example Ruang Kuliah 201 */
+            /** Format: date-time */
+            createdAt: string;
+            facultyCode: string;
+            /** Format: uuid */
+            facultyId: string;
+            facultyName: string;
+            /** Format: uuid */
+            id: string;
+            lecturerCount: number;
+            level: components["schemas"]["StudyProgramLevel"];
             name: string;
-            /** @example Gedung K */
-            building: string;
-            /** @example 2 */
-            floor?: number | null;
-            /** @example 40 */
-            capacity: number;
-            type: components["schemas"]["RoomType"];
-            /** @example Proyektor, AC */
-            notes?: string | null;
+            studentCount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        /** @enum {string} */
+        StudyProgramLevel: "D3" | "D4" | "S1" | "S2" | "S3" | "PROFESI";
+        StudyProgramRef: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            level: components["schemas"]["StudyProgramLevel"];
+            name: string;
+        };
+        UpdateFacultyRequest: {
+            code: string;
+            name: string;
+            version: number;
+        };
+        UpdateLecturerRequest: {
+            /** Format: email */
+            email?: string | null;
+            fullName: string;
+            nidn?: string | null;
+            status: components["schemas"]["LecturerStatus"];
+            /** Format: uuid */
+            studyProgramId?: string | null;
+            version: number;
+        };
+        UpdateRoleRequest: {
+            description?: string | null;
+            name: string;
+            permissions: string[];
+            version: number;
         };
         UpdateRoomRequest: {
-            /**
-             * @description Huruf kapital, angka, '-' atau '_'; unik
-             * @example K-201
-             */
-            code: string;
-            /** @example Ruang Kuliah 201 */
-            name: string;
-            /** @example Gedung K */
             building: string;
-            /** @example 2 */
-            floor?: number | null;
-            /** @example 40 */
             capacity: number;
-            type: components["schemas"]["RoomType"];
-            /** @example Proyektor, AC */
+            code: string;
+            floor?: number | null;
+            name: string;
             notes?: string | null;
             status: components["schemas"]["RoomStatus"];
-            /**
-             * Format: int64
-             * @description Versi yang terakhir dibaca klien (optimistic locking)
-             */
+            type: components["schemas"]["RoomType"];
             version: number;
+        };
+        UpdateStudentRequest: {
+            address?: string | null;
+            /** Format: uuid */
+            advisorId?: string | null;
+            /** Format: date */
+            birthDate?: string | null;
+            birthPlace?: string | null;
+            /** Format: email */
+            email?: string | null;
+            entryYear: number;
+            fullName: string;
+            gender?: components["schemas"]["Gender"] | null;
+            phone?: string | null;
+            status: components["schemas"]["StudentStatus"];
+            /** Format: uuid */
+            studyProgramId: string;
+            version: number;
+        };
+        UpdateStudyProgramRequest: {
+            code: string;
+            /** Format: uuid */
+            facultyId: string;
+            level: components["schemas"]["StudyProgramLevel"];
+            name: string;
+            version: number;
+        };
+        UpdateUserRequest: {
+            /** Format: email */
+            email?: string | null;
+            fullName: string;
+            username: string;
+            version: number;
+        };
+        UserDetail: {
+            /** Format: date-time */
+            createdAt: string;
+            email: string | null;
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastLoginAt: string | null;
+            locked: boolean;
+            /** Format: date-time */
+            lockedUntil: string | null;
+            mustChangePassword: boolean;
+            /** Format: date-time */
+            passwordChangedAt: string | null;
+            roles: components["schemas"]["RoleRef"][];
+            status: components["schemas"]["UserStatus"];
+            /** Format: date-time */
+            updatedAt: string;
+            username: string;
+            /** Format: int64 */
+            version: number;
+        };
+        UserInfo: {
+            email: string | null;
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+            mustChangePassword: boolean;
+            permissions: string[];
+            roles: components["schemas"]["RoleRef"][];
+            /** Format: uuid */
+            studentId: string | null;
+            username: string;
+        };
+        UserPage: {
+            items: components["schemas"]["UserSummary"][];
+            page: number;
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            totalPages: number;
+        };
+        /** @enum {string} */
+        UserStatus: "ACTIVE" | "DISABLED";
+        UserSummary: {
+            /** Format: date-time */
+            createdAt: string;
+            email: string | null;
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastLoginAt: string | null;
+            locked: boolean;
+            /** Format: date-time */
+            lockedUntil: string | null;
+            mustChangePassword: boolean;
+            roles: components["schemas"]["RoleRef"][];
+            status: components["schemas"]["UserStatus"];
+            username: string;
         };
     };
     responses: {
@@ -1170,34 +1226,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["ProblemDetail"];
             };
         };
-        /** @description Tidak terautentikasi */
-        Unauthorized: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["ProblemDetail"];
-            };
-        };
-        /** @description Akses ditolak */
-        Forbidden: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["ProblemDetail"];
-            };
-        };
-        /** @description Tidak ditemukan */
-        NotFound: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["ProblemDetail"];
-            };
-        };
-        /** @description Konflik data */
+        /** @description Konflik data (duplikat, versi berubah, atau masih dipakai) */
         Conflict: {
             headers: {
                 [name: string]: unknown;
@@ -1206,7 +1235,25 @@ export interface components {
                 "application/problem+json": components["schemas"]["ProblemDetail"];
             };
         };
-        /** @description Terlalu banyak permintaan */
+        /** @description Tidak memiliki izin, atau kata sandi sementara belum diganti */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["ProblemDetail"];
+            };
+        };
+        /** @description Data tidak ditemukan */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["ProblemDetail"];
+            };
+        };
+        /** @description Terlalu banyak percobaan, coba lagi nanti */
         TooManyRequests: {
             headers: {
                 [name: string]: unknown;
@@ -1215,36 +1262,23 @@ export interface components {
                 "application/problem+json": components["schemas"]["ProblemDetail"];
             };
         };
+        /** @description Belum login atau token tidak valid */
+        Unauthorized: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["ProblemDetail"];
+            };
+        };
     };
-    parameters: {
-        Id: string;
-    };
+    parameters: never;
     requestBodies: never;
     headers: never;
     pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    getServiceStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ServiceStatus"];
-                };
-            };
-        };
-    };
     login: {
         parameters: {
             query?: never;
@@ -1258,10 +1292,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Berhasil masuk */
+            /** @description OK */
             200: {
                 headers: {
-                    /** @description siakad_refresh_token (HttpOnly; SameSite=Strict; Path=/api/v1/auth) */
+                    /** @description Refresh token (HttpOnly, path /api/v1/auth) */
                     "Set-Cookie"?: string;
                     [name: string]: unknown;
                 };
@@ -1275,28 +1309,6 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
-    refreshSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Sesi diperbarui */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            409: components["responses"]["Conflict"];
-        };
-    };
     logout: {
         parameters: {
             query?: never;
@@ -1306,7 +1318,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Sesi diakhiri dan cookie dihapus */
+            /** @description No Content */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -1328,7 +1340,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Permintaan diterima */
+            /** @description Accepted */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -1354,7 +1366,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Kata sandi diubah */
+            /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1365,6 +1377,249 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    refreshSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listFaculties: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Faculty"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createFaculty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFacultyRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Faculty"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteFaculty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateFaculty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFacultyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Faculty"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listLecturers: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                /** @description Field: fullName, nidn, status (format field,asc|desc) */
+                sort?: string;
+                /** @description Kata kunci pencarian */
+                q?: string;
+                studyProgramId?: string;
+                status?: components["schemas"]["LecturerStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LecturerPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createLecturer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLecturerRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lecturer"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getLecturer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lecturer"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateLecturer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLecturerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lecturer"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getCurrentUser: {
@@ -1401,7 +1656,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Kata sandi diubah */
+            /** @description No Content */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -1468,7 +1723,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Sesi diakhiri */
+            /** @description No Content */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -1480,18 +1735,9 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    listUsers: {
+    getMyStudent: {
         parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-                /** @description field,asc|desc. Field: username, fullName, status, createdAt, lastLoginAt */
-                sort?: string;
-                /** @description Cari username */
-                q?: string;
-                status?: "ACTIVE" | "DISABLED" | "LOCKED";
-                roleId?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -1504,256 +1750,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserPage"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-        };
-    };
-    createUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateUserRequest"];
-            };
-        };
-        responses: {
-            /** @description Dibuat */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    getUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    updateUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateUserRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    setUserRoles: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetRolesRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    setUserStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetStatusRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    unlockUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDetail"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    resetUserPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminResetPasswordRequest"];
-            };
-        };
-        responses: {
-            /** @description Kata sandi sementara disetel */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    listUserSessions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionInfo"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    revokeUserSessions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RevokeResult"];
+                    "application/json": components["schemas"]["StudentDetail"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -1818,7 +1815,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Dibuat */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -1838,7 +1835,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["Id"];
+                id: string;
             };
             cookie?: never;
         };
@@ -1863,13 +1860,13 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["Id"];
+                id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Dihapus */
+            /** @description No Content */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -1887,7 +1884,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["Id"];
+                id: string;
             };
             cookie?: never;
         };
@@ -1913,11 +1910,235 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
-    getMyStudent: {
+    listRooms: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                /** @description Field: building, capacity, code, name (format field,asc|desc) */
+                sort?: string;
+                /** @description Kata kunci pencarian */
+                q?: string;
+                type?: components["schemas"]["RoomType"];
+                status?: components["schemas"]["RoomStatus"];
+                minCapacity?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createRoom: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getServiceStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceStatus"];
+                };
+            };
+        };
+    };
+    listStudents: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                /** @description Field: entryYear, fullName, nim, status (format field,asc|desc) */
+                sort?: string;
+                /** @description Kata kunci pencarian */
+                q?: string;
+                studyProgramId?: string;
+                entryYear?: number;
+                status?: components["schemas"]["StudentStatus"];
+                advisorId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createStudent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStudentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateStudentResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getStudent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1936,11 +2157,44 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    listFaculties: {
+    updateStudent: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStudentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    resendStudentActivation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1951,94 +2205,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Faculty"][];
+                    "application/json": components["schemas"]["StudentActivation"];
                 };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-        };
-    };
-    createFaculty: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateFacultyRequest"];
-            };
-        };
-        responses: {
-            /** @description Dibuat */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Faculty"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    deleteFaculty: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Dihapus */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    updateFaculty: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateFacultyRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Faculty"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
         };
     };
     listStudyPrograms: {
@@ -2079,7 +2251,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Dibuat */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -2099,13 +2271,13 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["Id"];
+                id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Dihapus */
+            /** @description No Content */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2123,7 +2295,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["Id"];
+                id: string;
             };
             cookie?: never;
         };
@@ -2149,17 +2321,17 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
-    listLecturers: {
+    listUsers: {
         parameters: {
             query?: {
                 page?: number;
                 size?: number;
-                /** @description Field: fullName, nidn, status */
+                /** @description Field: createdAt, fullName, lastLoginAt, status, username (format field,asc|desc) */
                 sort?: string;
-                /** @description Cari nama, NIDN, atau email */
+                /** @description Kata kunci pencarian */
                 q?: string;
-                studyProgramId?: string;
-                status?: "ACTIVE" | "INACTIVE";
+                status?: "ACTIVE" | "DISABLED" | "LOCKED";
+                roleId?: string;
             };
             header?: never;
             path?: never;
@@ -2173,7 +2345,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LecturerPage"];
+                    "application/json": components["schemas"]["UserPage"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2181,7 +2353,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
-    createLecturer: {
+    createUser: {
         parameters: {
             query?: never;
             header?: never;
@@ -2190,17 +2362,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateLecturerRequest"];
+                "application/json": components["schemas"]["CreateUserRequest"];
             };
         };
         responses: {
-            /** @description Dibuat */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Lecturer"];
+                    "application/json": components["schemas"]["UserDetail"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2209,12 +2381,12 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
-    getLecturer: {
+    getUser: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["Id"];
+                id: string;
             };
             cookie?: never;
         };
@@ -2226,7 +2398,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Lecturer"];
+                    "application/json": components["schemas"]["UserDetail"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2234,18 +2406,18 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    updateLecturer: {
+    updateUser: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["Id"];
+                id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateLecturerRequest"];
+                "application/json": components["schemas"]["UpdateUserRequest"];
             };
         };
         responses: {
@@ -2255,7 +2427,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Lecturer"];
+                    "application/json": components["schemas"]["UserDetail"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2265,271 +2437,71 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
-    listStudents: {
-        parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-                /** @description Field: nim, fullName, entryYear, status */
-                sort?: string;
-                /** @description Cari NIM atau nama */
-                q?: string;
-                studyProgramId?: string;
-                entryYear?: number;
-                status?: components["schemas"]["StudentStatus"];
-                advisorId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudentPage"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-        };
-    };
-    createStudent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateStudentRequest"];
-            };
-        };
-        responses: {
-            /** @description Dibuat */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CreateStudentResponse"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    getStudent: {
+    resetUserPassword: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudentDetail"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    updateStudent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
+                id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateStudentRequest"];
+                "application/json": components["schemas"]["AdminResetPasswordRequest"];
             };
         };
         responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudentDetail"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    resendStudentActivation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudentActivation"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    listRooms: {
-        parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-                /** @description Field: code, name, building, capacity */
-                sort?: string;
-                /** @description Cari kode, nama, atau gedung */
-                q?: string;
-                type?: components["schemas"]["RoomType"];
-                status?: components["schemas"]["RoomStatus"];
-                /** @description Hanya ruang dengan kapasitas minimal ini */
-                minCapacity?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoomPage"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-        };
-    };
-    createRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateRoomRequest"];
-            };
-        };
-        responses: {
-            /** @description Dibuat */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Room"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    getRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Room"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    deleteRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Dihapus */
+            /** @description No Content */
             204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };
-    updateRoom: {
+    revokeUserSessions: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["Id"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeResult"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setUserRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateRoomRequest"];
+                "application/json": components["schemas"]["SetRolesRequest"];
             };
         };
         responses: {
@@ -2539,7 +2511,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Room"];
+                    "application/json": components["schemas"]["UserDetail"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2547,6 +2519,87 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listUserSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionInfo"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setUserStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    unlockUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
 }
