@@ -246,6 +246,28 @@ Warna chart: `--chart-1..5` adalah palet kategorikal yang sudah divalidasi aman 
 (menu, dropdown, tabel), bukan warna aksen brand. Token lain (background, border, muted) juga
 tetap netral.
 
+## Deploy ke Vercel
+
+Konfigurasi ada di `vercel.json`. Hubungkan repo ini ke project Vercel (preset Vite); branch
+produksi `main`.
+
+| Aturan                                                                  | Fungsi                                                                                                                                                                                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `routes`: `/api/*` → `https://siakad-api.43-156-248-133.sslip.io/api/*` | Proxy ke backend di VPS. Browser tetap memanggil `/api` di domain Vercel (same-origin), jadi cookie refresh (`SameSite=Strict`, path `/api/v1/auth`) tetap bekerja dan tidak perlu CORS                       |
+| `transforms` header `x-siakad-proxy-secret`                             | Bukti bahwa request datang lewat Vercel. Hanya request dengan secret ini yang IP pengunjungnya (`X-Real-IP`) dipercaya Caddy di VPS, sehingga rate limit login dan audit log memakai IP asli, bukan IP Vercel |
+| `rewrites` selain `/api/*` → `/index.html`                              | Fallback SPA (React Router)                                                                                                                                                                                   |
+| `headers`                                                               | Cache 1 tahun untuk `/assets/*` (nama file ber-hash) dan header keamanan dasar                                                                                                                                |
+
+Environment variable di project Vercel (Settings → Environment Variables, untuk Production dan Preview):
+
+| Variabel                       | Nilai                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| `ENABLE_EXPERIMENTAL_COREPACK` | `1` — agar Vercel memakai pnpm sesuai `packageManager` (pnpm 11)                     |
+| `SIAKAD_PROXY_SECRET`          | sama dengan secret di Caddy VPS (`/etc/caddy/siakad-vercel.caddy`); jangan di-commit |
+
+Node mengikuti `engines.node` (22.x). Deployment Preview juga memakai API produksi. Bila domain
+frontend sudah pasti, perbarui `FRONTEND_BASE_URL` di `/opt/siakad/.env` (tautan di email).
+
 ## Struktur
 
 ```
