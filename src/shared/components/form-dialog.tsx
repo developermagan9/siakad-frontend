@@ -1,4 +1,4 @@
-import { useId, type FormEventHandler, type ReactNode } from 'react'
+import { useId, type FormEventHandler, type MouseEvent, type ReactNode } from 'react'
 import { LoadingButton } from '@/shared/components/loading-button'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -91,13 +91,14 @@ export function FormDialogForm({
       </form>
       <DialogFooter>
         <DialogClose asChild>
-          <Button type="button" variant="outline">
+          <Button type="button" variant="outline" onMouseDown={keepFocus}>
             {cancelLabel}
           </Button>
         </DialogClose>
         <LoadingButton
           type="submit"
           form={formId}
+          onMouseDown={keepFocus}
           variant={destructive ? 'destructive' : 'default'}
           loading={pending}
           loadingText={pendingLabel}
@@ -107,4 +108,14 @@ export function FormDialogForm({
       </DialogFooter>
     </>
   )
+}
+
+/**
+ * Tombol footer tidak mengambil fokus saat mouse ditekan. Tanpa ini, input yang sedang fokus
+ * (mis. `autoFocus` yang masih kosong) kehilangan fokus → validasi `onTouched` memunculkan pesan
+ * error → dialog memanjang dan tombol bergeser sebelum mouse dilepas → klik meleset dan form tidak
+ * terkirim. Keyboard (Enter/Tab) tidak terpengaruh.
+ */
+function keepFocus(e: MouseEvent<HTMLButtonElement>) {
+  e.preventDefault()
 }
