@@ -1,15 +1,17 @@
-import { Pencil, Plus, Search, UserRoundSearch } from 'lucide-react'
+import { KeyRound, Pencil, Plus, Search, UserRoundSearch } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/app/auth/useAuth'
 import {
+  useCreateLecturerAccount,
   useLecturers,
   useSaveLecturer,
   useStudyPrograms,
   type Lecturer,
   type LecturerListQuery,
 } from '@/features/academic/api'
-import { LecturerStatusBadge } from '@/features/academic/components'
+import { notifyActivationEmail } from '@/features/academic/activation'
+import { LecturerStatusBadge, TemporaryPasswordDialog } from '@/features/academic/components'
 import {
   LECTURER_STATUS_OPTIONS,
   studyProgramLabel,
@@ -29,16 +31,21 @@ import { useListFilterForm } from '@/shared/hooks/use-list-filter-form'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { applyServerErrors, useZodForm } from '@/shared/lib/form'
 import { formatNumber } from '@/shared/lib/format'
+import { USERNAME_HINT, USERNAME_PATTERN } from '@/features/users/schema'
+import { z } from 'zod'
 import { notify } from '@/shared/lib/notify'
 import { Button } from '@/shared/ui/button'
 
 type Dialog = { open: boolean; lecturer?: Lecturer }
+type Credential = { username: string; password: string }
 
 export function LecturersPage() {
   const { hasPermission } = useAuth()
   const canWrite = hasPermission('lecturer:write')
   const canReadStudents = hasPermission('student:read')
   const [dialog, setDialog] = useState<Dialog>({ open: false })
+  const [accountFor, setAccountFor] = useState<Lecturer>()
+  const [credential, setCredential] = useState<Credential>()
   const list = useListParams({
     defaultSort: 'fullName,asc',
     filters: ['studyProgramId', 'status'] as const,
@@ -61,6 +68,7 @@ export function LecturersPage() {
         <div className="grid min-w-0 gap-0.5">
           <span className="truncate font-medium">{l.fullName}</span>
           {l.email && <span className="truncate text-xs text-muted-foreground">{l.email}</span>}
+          {l.userId && <span className="text-xs text-muted-foreground">Punya akun login</span>}
         </div>
       ),
     },
@@ -126,6 +134,12 @@ export function LecturersPage() {
                     label: 'Ubah',
                     icon: Pencil,
                     onSelect: () => setDialog({ open: true, lecturer: l }),
+                  },
+                  {
+                    label: 'Buat akun login',
+                    icon: KeyRound,
+                    hidden: !!l.userId,
+                    onSelect: () => setAccountFor(l),
                   },
                 ]}
               />
@@ -219,7 +233,83 @@ export function LecturersPage() {
           />
         </FormDialog>
       )}
+
+      {canWrite && (
+        <FormDialog
+          open={!!accountFor}
+          onOpenChange={(open) => !open && setAccountFor(undefined)}
+          size="sm"
+          title={`Buat akun login ${accountFor?.fullName ?? ''}`}
+          description={
+            accountFor?.email
+              ? `Tautan aktivasi dikirim ke ${accountFor.email}.`
+              : 'Dosen belum memiliki email, jadi dibuatkan kata sandi sementara.'
+          }
+        >
+          {accountFor && (
+            <AccountForm
+              lecturer={accountFor}
+              onDone={(cred) => {
+                setAccountFor(undefined)
+                setCredential(cred)
+              }}
+            />
+          )}
+        </FormDialog>
+      )}
+
+      {credential && (
+        <TemporaryPasswordDialog
+          open
+          onOpenChange={(open) => !open && setCredential(undefined)}
+          username={credential.username}
+          password={credential.password}
+        />
+      )}
     </div>
+  )
+}
+
+const accountSchema = z.object({
+  username: z.string().trim().regex(USERNAME_PATTERN, USERNAME_HINT),
+})
+
+function AccountForm({
+  lecturer,
+  onDone,
+}: {
+  lecturer: Lecturer
+  onDone: (credential?: Credential) => void
+}) {
+  const create = useCreateLecturerAccount()
+  const form = useZodForm(accountSchema, { defaultValues: { username: lecturer.nidn ?? '' } })
+
+  const onSubmit = form.handleSubmit(async (v) => {
+    try {
+      const res = await create.mutateAsync({ id: lecturer.id, username: v.username })
+      const { activation } = res
+      if (activation.method === 'EMAIL') {
+        notifyActivationEmail(activation, 'Akun login dosen dibuat')
+        onDone()
+      } else if (activation.temporaryPassword) {
+        onDone({ username: v.username, password: activation.temporaryPassword })
+      }
+    } catch (err) {
+      if (!applyServerErrors(form, err)) notify.error(err)
+    }
+  })
+
+  return (
+    <FormDialogForm onSubmit={onSubmit} submitLabel="Buat akun" pending={create.isPending}>
+      <TextField
+        control={form.control}
+        name="username"
+        label="Username"
+        description="Boleh NIDN. Peran Dosen diberikan otomatis."
+        autoComplete="off"
+        autoFocus
+      />
+    </FormDialogForm>
   )
 }
 
