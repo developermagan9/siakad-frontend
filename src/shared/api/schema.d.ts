@@ -200,6 +200,26 @@ export interface paths {
         patch: operations["updateLecturer"];
         trace?: never;
     };
+    "/api/v1/lecturers/{id}/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Buat akun login dosen (peran Dosen)
+         * @description Akses: izin lecturer:read + lecturer:write.
+         */
+        post: operations["createLecturerAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -772,6 +792,9 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        CreateAccountRequest: {
+            username: string;
+        };
         CreateFacultyRequest: {
             code: string;
             name: string;
@@ -876,8 +899,14 @@ export interface components {
             studyProgram: components["schemas"]["StudyProgramRef"] | null;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: uuid */
+            userId: string | null;
             /** Format: int64 */
             version: number;
+        };
+        LecturerAccountResponse: {
+            activation: components["schemas"]["StudentActivation"];
+            lecturer: components["schemas"]["Lecturer"];
         };
         LecturerPage: {
             items: components["schemas"]["Lecturer"][];
@@ -1613,6 +1642,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Lecturer"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    createLecturerAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LecturerAccountResponse"];
                 };
             };
             400: components["responses"]["BadRequest"];
