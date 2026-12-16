@@ -73,7 +73,7 @@ export function TemporaryPasswordDialog({
           <DialogTitle>Kata sandi sementara</DialogTitle>
           <DialogDescription>
             Aktivasi lewat email tidak tersedia untuk akun ini, jadi dibuatkan kata sandi sementara.
-            Sampaikan kepada mahasiswa lewat jalur yang aman; ia wajib menggantinya saat login.
+            Sampaikan kepada pemilik akun lewat jalur yang aman; ia wajib menggantinya saat login.
           </DialogDescription>
         </DialogHeader>
         <Alert>

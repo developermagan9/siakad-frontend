@@ -231,3 +231,22 @@ export function useResendActivation() {
     onSuccess: invalidate,
   })
 }
+
+export function useCreateLecturerAccount() {
+  const qc = useQueryClient()
+  return useMutation({
+    meta: { silentError: true },
+    mutationFn: ({ id, username }: { id: string; username: string }) =>
+      unwrap(
+        api.POST('/api/v1/lecturers/{id}/account', {
+          params: { path: { id } },
+          body: { username },
+        }),
+      ),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: academicKeys.lecturers }),
+        qc.invalidateQueries({ queryKey: ['users'] }),
+      ]),
+  })
+}
