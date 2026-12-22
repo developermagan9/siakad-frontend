@@ -79,6 +79,14 @@ export const router = createBrowserRouter([
               import('@/features/rooms/RoomsPage').then((m) => m.RoomsPage),
             ),
           },
+          {
+            path: 'periode-akademik',
+            lazy: guarded('academic_term:read', () =>
+              import('@/features/academic-terms/AcademicTermsPage').then(
+                (m) => m.AcademicTermsPage,
+              ),
+            ),
+          },
           // Manajemen akses.
           {
             path: 'pengguna',
