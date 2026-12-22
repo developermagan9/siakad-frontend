@@ -11,3 +11,6 @@ test-results
 .idea
 .DS_Store
 *.log
+
+# Panduan pengembangan disimpan lokal, tidak di repo
+DEVELOPMENT.md
