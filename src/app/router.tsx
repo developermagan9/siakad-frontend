@@ -74,6 +74,12 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            path: 'mata-kuliah',
+            lazy: guarded('course:read', () =>
+              import('@/features/courses/CoursesPage').then((m) => m.CoursesPage),
+            ),
+          },
+          {
             path: 'ruang',
             lazy: guarded('room:read', () =>
               import('@/features/rooms/RoomsPage').then((m) => m.RoomsPage),
