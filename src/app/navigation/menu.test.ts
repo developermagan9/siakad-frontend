@@ -35,6 +35,13 @@ describe('menu', () => {
     expect(firstAllowedPath(has(['academic_term:read']))).toBe('/periode-akademik')
   })
 
+  it('shows Mata Kuliah under Data Akademik for course:read', () => {
+    const sections = visibleMenu(has(['course:read']))
+    expect(sections.map((s) => s.title)).toEqual(['Data Akademik', 'Akun'])
+    expect(sections[0]?.items.map((i) => i.path)).toEqual(['/mata-kuliah'])
+    expect(firstAllowedPath(has(['course:read']))).toBe('/mata-kuliah')
+  })
+
   it('sends users to the first page they can open', () => {
     expect(firstAllowedPath(has(['user:read', 'role:read']))).toBe('/pengguna')
     expect(firstAllowedPath(has(['role:read']))).toBe('/peran')
