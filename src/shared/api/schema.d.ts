@@ -4,6 +4,98 @@
  */
 
 export interface paths {
+    "/api/v1/academic-terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daftar periode akademik
+         * @description Akses: izin academic_term:read.
+         */
+        get: operations["listAcademicTerms"];
+        put?: never;
+        /**
+         * Tambah periode akademik
+         * @description Akses: izin academic_term:read + academic_term:write.
+         */
+        post: operations["createAcademicTerm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic-terms/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Periode akademik yang sedang aktif
+         * @description Akses: login.
+         */
+        get: operations["getActiveAcademicTerm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic-terms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detail periode akademik
+         * @description Akses: izin academic_term:read.
+         */
+        get: operations["getAcademicTerm"];
+        put?: never;
+        post?: never;
+        /**
+         * Hapus periode akademik (bukan yang aktif)
+         * @description Akses: izin academic_term:read + academic_term:write.
+         */
+        delete: operations["deleteAcademicTerm"];
+        options?: never;
+        head?: never;
+        /**
+         * Ubah periode akademik
+         * @description Akses: izin academic_term:read + academic_term:write.
+         */
+        patch: operations["updateAcademicTerm"];
+        trace?: never;
+    };
+    "/api/v1/academic-terms/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Jadikan periode aktif (periode aktif sebelumnya otomatis dinonaktifkan)
+         * @description Akses: izin academic_term:read + academic_term:write.
+         */
+        post: operations["activateAcademicTerm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -772,6 +864,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcademicTerm: {
+            academicYear: string;
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            endDate: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            krsEndDate: string | null;
+            krsStartDate: string | null;
+            krsStatus: components["schemas"]["KrsStatus"];
+            name: string;
+            semester: components["schemas"]["Semester"];
+            startDate: string;
+            startYear: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        AcademicTermPage: {
+            items: components["schemas"]["AcademicTerm"][];
+            page: number;
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            totalPages: number;
+        };
         AdminResetPasswordRequest: {
             newPassword: string;
         };
@@ -791,6 +912,18 @@ export interface components {
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
+        };
+        CreateAcademicTermRequest: {
+            /** Format: date */
+            endDate: string;
+            /** Format: date */
+            krsEndDate?: string | null;
+            /** Format: date */
+            krsStartDate?: string | null;
+            semester: components["schemas"]["Semester"];
+            /** Format: date */
+            startDate: string;
+            startYear: number;
         };
         CreateAccountRequest: {
             username: string;
@@ -886,6 +1019,8 @@ export interface components {
         };
         /** @enum {string} */
         Gender: "L" | "P";
+        /** @enum {string} */
+        KrsStatus: "NOT_SCHEDULED" | "UPCOMING" | "OPEN" | "CLOSED";
         Lecturer: {
             adviseeCount: number;
             /** Format: date-time */
@@ -1002,6 +1137,8 @@ export interface components {
         RoomStatus: "ACTIVE" | "INACTIVE";
         /** @enum {string} */
         RoomType: "KELAS" | "LAB" | "AULA" | "SEMINAR";
+        /** @enum {string} */
+        Semester: "GANJIL" | "GENAP" | "PENDEK";
         ServiceStatus: {
             appDesc: string;
             appName: string;
@@ -1116,6 +1253,19 @@ export interface components {
             id: string;
             level: components["schemas"]["StudyProgramLevel"];
             name: string;
+        };
+        UpdateAcademicTermRequest: {
+            /** Format: date */
+            endDate: string;
+            /** Format: date */
+            krsEndDate?: string | null;
+            /** Format: date */
+            krsStartDate?: string | null;
+            semester: components["schemas"]["Semester"];
+            /** Format: date */
+            startDate: string;
+            startYear: number;
+            version: number;
         };
         UpdateFacultyRequest: {
             code: string;
@@ -1308,6 +1458,194 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listAcademicTerms: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                /** @description Field: code, startDate (format field,asc|desc) */
+                sort?: string;
+                /** @description Kata kunci pencarian */
+                q?: string;
+                startYear?: number;
+                semester?: components["schemas"]["Semester"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicTermPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createAcademicTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAcademicTermRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicTerm"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getActiveAcademicTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicTerm"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAcademicTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicTerm"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteAcademicTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateAcademicTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAcademicTermRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicTerm"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    activateAcademicTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicTerm"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     login: {
         parameters: {
             query?: never;

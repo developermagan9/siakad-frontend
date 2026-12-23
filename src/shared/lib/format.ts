@@ -18,6 +18,28 @@ const dateTime = new Intl.DateTimeFormat('id-ID', {
 const timeOnly = new Intl.DateTimeFormat('id-ID', { timeStyle: 'short', timeZone: 'Asia/Jakarta' })
 const relative = new Intl.RelativeTimeFormat('id-ID', { numeric: 'auto' })
 
+const dateOnly = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' })
+
+/**
+ * Tanggal tanpa jam "YYYY-MM-DD" (kolom DATE) → "1 Sep 2026". Dibaca sebagai tanggal kalender,
+ * bukan waktu, sehingga tidak bergeser karena zona waktu.
+ */
+export function formatDate(date: string | null | undefined, fallback = '—'): string {
+  const m = date ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(date) : null
+  if (!m) return fallback
+  return dateOnly.format(new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))))
+}
+
+/** Rentang tanggal "15 Agu 2026 – 31 Agu 2026", atau fallback bila salah satunya kosong. */
+export function formatDateRange(
+  start: string | null | undefined,
+  end: string | null | undefined,
+  fallback = '—',
+): string {
+  if (!start || !end) return fallback
+  return `${formatDate(start)} – ${formatDate(end)}`
+}
+
 /** ISO 8601 (UTC) → "10 Des 2026, 08.48" dalam WIB. */
 export function formatDateTime(iso: string | null | undefined, fallback = '—'): string {
   if (!iso) return fallback

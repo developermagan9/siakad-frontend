@@ -1,5 +1,6 @@
 import {
   Building2,
+  CalendarRange,
   DoorOpen,
   GraduationCap,
   House,
@@ -59,6 +60,12 @@ export const menu: MenuSection[] = [
       { title: 'Dosen', path: '/dosen', icon: UserRoundCog, permission: 'lecturer:read' },
       { title: 'Fakultas & Prodi', path: '/fakultas', icon: Building2, permission: 'faculty:read' },
       { title: 'Ruang Kuliah', path: '/ruang', icon: DoorOpen, permission: 'room:read' },
+      {
+        title: 'Periode Akademik',
+        path: '/periode-akademik',
+        icon: CalendarRange,
+        permission: 'academic_term:read',
+      },
     ],
   },
   {

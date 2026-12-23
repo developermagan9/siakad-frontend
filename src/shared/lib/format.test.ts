@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { describeUserAgent, formatRelative, initials } from '@/shared/lib/format'
+import {
+  describeUserAgent,
+  formatDate,
+  formatDateRange,
+  formatRelative,
+  initials,
+} from '@/shared/lib/format'
 
 describe('format', () => {
   it('describes common user agents', () => {
@@ -26,5 +32,16 @@ describe('format', () => {
   it('builds initials', () => {
     expect(initials('Ani Wijaya')).toBe('AW')
     expect(initials('superadmin')).toBe('SU')
+  })
+})
+
+describe('formatDate', () => {
+  it('memformat tanggal kalender tanpa bergeser zona waktu', () => {
+    expect(formatDate('2026-09-01')).toBe('1 Sep 2026')
+    expect(formatDate('2026-12-31')).toBe('31 Des 2026')
+    expect(formatDate(null)).toBe('—')
+    expect(formatDate('bukan-tanggal')).toBe('—')
+    expect(formatDateRange('2026-08-15', '2026-08-31')).toBe('15 Agu 2026 – 31 Agu 2026')
+    expect(formatDateRange(null, '2026-08-31', 'Belum diatur')).toBe('Belum diatur')
   })
 })

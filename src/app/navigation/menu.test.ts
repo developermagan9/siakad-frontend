@@ -28,6 +28,13 @@ describe('menu', () => {
     expect(firstAllowedPath(has(['room:read']))).toBe('/ruang')
   })
 
+  it('shows Periode Akademik under Data Akademik for academic_term:read', () => {
+    const sections = visibleMenu(has(['academic_term:read']))
+    expect(sections.map((s) => s.title)).toEqual(['Data Akademik', 'Akun'])
+    expect(sections[0]?.items.map((i) => i.path)).toEqual(['/periode-akademik'])
+    expect(firstAllowedPath(has(['academic_term:read']))).toBe('/periode-akademik')
+  })
+
   it('sends users to the first page they can open', () => {
     expect(firstAllowedPath(has(['user:read', 'role:read']))).toBe('/pengguna')
     expect(firstAllowedPath(has(['role:read']))).toBe('/peran')
