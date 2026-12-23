@@ -196,6 +196,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daftar mata kuliah
+         * @description Akses: izin course:read.
+         */
+        get: operations["listCourses"];
+        put?: never;
+        /**
+         * Tambah mata kuliah
+         * @description Akses: izin course:read + course:write.
+         */
+        post: operations["createCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detail mata kuliah
+         * @description Akses: izin course:read.
+         */
+        get: operations["getCourse"];
+        put?: never;
+        post?: never;
+        /**
+         * Hapus mata kuliah yang tidak menjadi prasyarat
+         * @description Akses: izin course:read + course:write.
+         */
+        delete: operations["deleteCourse"];
+        options?: never;
+        head?: never;
+        /**
+         * Ubah mata kuliah beserta prasyaratnya
+         * @description Akses: izin course:read + course:write.
+         */
+        patch: operations["updateCourse"];
+        trace?: never;
+    };
     "/api/v1/faculties": {
         parameters: {
             query?: never;
@@ -913,6 +965,45 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        Course: {
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            credits: number;
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            prerequisites: components["schemas"]["CourseRef"][];
+            requiredByCount: number;
+            semester: number;
+            status: components["schemas"]["CourseStatus"];
+            studyProgram: components["schemas"]["StudyProgramRef"];
+            type: components["schemas"]["CourseType"];
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        CoursePage: {
+            items: components["schemas"]["Course"][];
+            page: number;
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            totalPages: number;
+        };
+        CourseRef: {
+            code: string;
+            credits: number;
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /** @enum {string} */
+        CourseStatus: "ACTIVE" | "INACTIVE";
+        /** @enum {string} */
+        CourseType: "WAJIB" | "PILIHAN";
         CreateAcademicTermRequest: {
             /** Format: date */
             endDate: string;
@@ -927,6 +1018,17 @@ export interface components {
         };
         CreateAccountRequest: {
             username: string;
+        };
+        CreateCourseRequest: {
+            code: string;
+            credits: number;
+            description?: string | null;
+            name: string;
+            prerequisiteIds?: string[];
+            semester: number;
+            /** Format: uuid */
+            studyProgramId: string;
+            type: components["schemas"]["CourseType"];
         };
         CreateFacultyRequest: {
             code: string;
@@ -1265,6 +1367,19 @@ export interface components {
             /** Format: date */
             startDate: string;
             startYear: number;
+            version: number;
+        };
+        UpdateCourseRequest: {
+            code: string;
+            credits: number;
+            description?: string | null;
+            name: string;
+            prerequisiteIds?: string[];
+            semester: number;
+            status: components["schemas"]["CourseStatus"];
+            /** Format: uuid */
+            studyProgramId: string;
+            type: components["schemas"]["CourseType"];
             version: number;
         };
         UpdateFacultyRequest: {
@@ -1765,6 +1880,148 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listCourses: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                /** @description Field: code, credits, name, semester (format field,asc|desc) */
+                sort?: string;
+                /** @description Kata kunci pencarian */
+                q?: string;
+                studyProgramId?: string;
+                type?: components["schemas"]["CourseType"];
+                status?: components["schemas"]["CourseStatus"];
+                semester?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoursePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCourseRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCourseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
         };
     };
